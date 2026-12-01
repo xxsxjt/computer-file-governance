@@ -26,7 +26,9 @@
         "scope": { "type": "string", "minLength": 1 },
         "method": { "enum": ["explicit_user_request", "ui_confirmation", "rpc_confirmation", "policy_read_only", "not_required"] },
         "approved_at": { "type": "string", "format": "date-time" },
-        "approver_ref": { "type": "string", "description": "Use a non-identifying local reference when identity is sensitive." }
+        "approver_ref": { "type": "string", "description": "Use a non-identifying local reference when identity is sensitive." },
+        "evidence_ref": { "$ref": "#/$defs/localReference", "description": "Optional opaque reference to where the approval evidence is kept, such as a ticket or message id. Absent in manifests written before this field existed; validators built from earlier copies of this schema reject manifests that carry it." },
+        "plan_sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$", "description": "Optional SHA-256 of the key-sorted canonical JSON of the plan this approval covers. Absent in manifests written before this field existed; validators built from earlier copies of this schema reject manifests that carry it." }
       }
     },
     "items": {

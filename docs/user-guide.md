@@ -23,13 +23,25 @@ node bin/cfg-duplicates.mjs <index-records.json> --json
 
 ## 撤销
 
-有界事务执行后，保留输出的 `manifestPath`：
+有界事务执行后，保留输出的 `manifestPath`，并用执行时的授权根和证据根回滚：
 
 ```powershell
-node bin/cfg-tidy.mjs rollback <manifestPath>
+node bin/cfg-tidy.mjs rollback <manifestPath> --root <授权根> --evidence-root <证据根>
 ```
 
-如果状态是 `outcome_unknown`，先按输出提示核对真实文件系统，再决定是否回滚；不要仅凭退出码判断成功。
+回滚不信任 manifest 自述：manifest 必须位于证据根内、通过 Schema 校验且文件名与事务 ID 一致，每条源/目标路径都要落在 `--root` 内且不经过链接。任何一项有冲突（例如原位置已出现新文件、目标内容已变）时整体拒绝并保持原样；清除冲突后可再次执行。
+
+manifest 位于证据目录，文件名为 `<transaction_id>.manifest.json`。它的 `status` 决定下一步：
+
+- `verified`：apply 已完成；需要撤销时执行上面的回滚。
+- `staged`：apply 仍在运行或已被中断（例如进程被杀）。先确认没有 apply 进程仍在运行，再回滚；回滚只核对并恢复记录为可能已写的条目。
+- `outcome_unknown`：apply 中途失败，已自动恢复能恢复的条目。先按输出提示核对真实文件系统，再回滚剩余条目；已恢复的条目不会再被改动。
+- `failed`：apply 在改动任何受治理文件之前就停止了，没有需要回滚的内容。
+- `rolled_back`：已经回滚；再次执行不会改动文件。
+
+回滚只在确认同样内容另有一份经过校验的副本（现存的源、刚恢复的源或完好的备份）之后才删除文件。copy 的副本在原件已不在、备份缺失或校验不过、或者源与副本其实是同一个文件时保留，并返回 hold。不要仅凭退出码判断成功。
+
+残余风险：执行器不能证明审批真实发生；同一用户的其他进程在检查与写入之间改动文件，仍可能造成竞争；回滚默认证据根里的 manifest 由执行器写入（manifest 没有签名），所以证据根应只允许宿主与执行器写入。
 
 ## 错误码
 

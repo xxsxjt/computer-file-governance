@@ -2,14 +2,18 @@
 
 ## Runtime
 
-The reference implementation uses Node.js standard library modules only. No runtime npm dependency is required by the published CLI or library entrypoints.
+The published library and CLI entrypoints use Node.js standard library modules plus two runtime npm dependencies:
+
+- ajv 8.20.0: JSON Schema 2020-12 validation in lib/governance-validator.mjs, which lib/governance-executor.mjs, lib/credential-contract.mjs, bin/cfg-validate.mjs, and bin/cfg-tidy.mjs also load.
+- ajv-formats 3.0.1: date-time and related format checks for the same validator.
+
+Both are declared under `dependencies` and pinned by package-lock.json, so an install from the npm tarball or a Git checkout followed by `npm ci` gets them. Earlier revisions listed them only under `devDependencies`; an installed package then failed to import the validator, executor, and credential contract with `ERR_MODULE_NOT_FOUND`.
+
+tests/api-contract.test.mjs fails when a module under lib/ or bin/ imports a package that is not a runtime dependency.
 
 ## Development
 
-- ajv 8.20.0: JSON Schema 2020-12 validation in tests/validator only.
-- ajv-formats 3.0.1: date-time format support in tests/validator only.
-
-Both packages are declared as devDependencies, pinned by package-lock.json, and are not present in the npm publish allowlist. Verify the lockfile and public boundary with npm test and npm pack --dry-run.
+The test suite uses `node --test` and needs no extra development dependency. CI runs `npm ci` before `npm test`, `npm pack --dry-run`, and `git diff --check`.
 
 ## Upgrade rule
 

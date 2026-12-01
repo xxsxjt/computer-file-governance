@@ -6,14 +6,17 @@
 
 1. 用 `cfg-find` 从用户指定的本地元数据清单查询候选，输出 JSON 到受限本地区。
 2. 把候选的绝对路径列表交给搜索工具做只读内容检索；不得把搜索工具的排序、命中分数或标签写回为权威分类。
-3. 需要变更时，重新生成只含明确 source/destination 的计划，经 `cfg-tidy plan` 与 `cfg-tidy apply` 执行。
+3. 需要变更时，重新生成只含明确 source/destination（绝对路径、单一操作）的计划，先用 `cfg-tidy plan` 生成 dry-run 与 `plan_sha256`；责任人审阅后写出绑定该摘要的审批记录，再执行 `cfg-tidy apply`。证据根由宿主指定，不能落在被治理的根内。
 
 PowerShell 示例：
 
 ```powershell
 node bin/cfg-find.mjs <keyword> --summary <local-summary.json> --json
-node bin/cfg-tidy.mjs plan <local-plan.json> --out <local-dry-run.json>
+node bin/cfg-tidy.mjs plan <local-plan.json> --evidence-root <local-evidence-root> --out <local-dry-run.json>
+node bin/cfg-tidy.mjs apply <local-plan.json> --evidence-root <local-evidence-root> --approval <local-approval.json>
 ```
+
+审批记录只含非秘密字段：`{"method":"explicit_user_request","approved_at":"<ISO 时间>","plan_sha256":"<dry-run 输出的摘要>","evidence_ref":"<审批证据的不透明引用>"}`。执行器无法证明审批真实发生，只把这条记录与计划摘要一起写进 manifest，供审计复核。
 
 ## 与同步工具共存
 

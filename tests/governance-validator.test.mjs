@@ -33,6 +33,14 @@ test("checkPathContainment enforces root boundaries on POSIX and Windows semanti
   const encodedEscape = checkPathContainment("/srv/governed/%2e%2e/etc", ["/srv/governed"], path.posix);
   assert.equal(encodedEscape.contained, false);
   assert.equal(encodedEscape.reason, "unsafe_path_encoding");
+
+  // 只有 ".." 本身或以 "../" 开头才是父级；"..evidence" 是普通子目录名，仍在根内。
+  assert.equal(checkPathContainment("/srv/governed/..evidence/tx", ["/srv/governed"], path.posix).contained, true);
+  assert.equal(checkPathContainment("/srv/governed/../escape", ["/srv/governed"], path.posix).contained, false);
+  assert.equal(checkPathContainment("/srv", ["/srv/governed"], path.posix).contained, false);
+  const winRoot = ["X:", "GovernedRoot"].join("\\");
+  assert.equal(checkPathContainment([winRoot, "..evidence", "tx"].join("\\"), [winRoot], path.win32).contained, true);
+  assert.equal(checkPathContainment([winRoot, "..", "escape"].join("\\"), [winRoot], path.win32).contained, false);
 });
 
 test("mapPrivacyToHostBinary maps 5-level governance privacy conservatively to binary host boundary", () => {

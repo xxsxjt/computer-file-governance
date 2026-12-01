@@ -4,6 +4,15 @@ All notable changes to the public framework are recorded here. Local inventories
 
 ## Unreleased
 
+- **Breaking (cfg-tidy / `runTransaction` / `rollbackTransaction`):** plan and apply now require caller-declared evidence roots (`--evidence-root` or `CFG_EVIDENCE_ROOT`; `options.evidenceRoots`). Apply requires a caller-supplied approval record (`--approval`; `options.approval`) whose `plan_sha256` equals the digest printed by plan; the manifest records that approval instead of a hard-coded method. Rollback requires the authorized roots and evidence roots to be declared again (`--root`, `--evidence-root`; `options.authorizedRoots`, `options.evidenceRoots`) and returns `{ ok: false, status, reason }` for refusals instead of throwing.
+- **Breaking (transaction states):** an apply that stops before changing any file now ends with status `failed` instead of `outcome_unknown`. Rolling back a `staged`, `outcome_unknown`, or `failed` manifest no longer writes `<transaction_id>.recovery.json` or returns `recoveryPath`; progress is recorded in the manifest, which is closed as `rolled_back` (or `failed` when nothing was changed) once every item is settled.
+- Hardened the reference executor's apply path: unknown or mixed operations, relative paths, and repeated paths (duplicate sources or destinations, an item whose source equals its destination, a path used by two items) are rejected before any write. The evidence directory must sit inside a declared evidence root, must not contain or sit inside an authorized root, and must not traverse a link, including an existing `<evidence_dir>/backups` link. Plan and apply both reject an evidence directory whose manifest reference would fail the schema. Apply writes a schema-valid `staged` manifest before its first change and marks each item before touching it, so a killed or crashed run can still be rolled back; manifests are created exclusively and later replaced atomically. Backups are verified before the source is touched, and copy and move never replace an existing target.
+- Hardened rollback: it re-validates manifest location, schema, transaction id, file name, and every path; checks all items of a verified manifest before changing any; restores by operation type; never overwrites a recreated source; skips items that were never written or are already restored; and removes a file only after confirming that a verified copy of the same content still exists. Copy rollback keeps the copy when the source is gone, when no verified backup exists, or when source and destination are the same file.
+- Path containment now treats a child named like `..evidence` as inside its root; link-chain checks and item preflight treat `ENOTDIR` like a missing path instead of throwing.
+- Transaction manifest schema: optional `approval.plan_sha256` and `approval.evidence_ref`. They are absent from manifests written earlier; validators built from earlier copies of the schema reject manifests that carry them.
+- Public-boundary scanning now also flags email addresses, IPv4 addresses outside documentation ranges, mainland China mobile and resident ID numbers, private key blocks, common token formats, JWTs, and URLs with embedded credentials; reported snippets are redacted.
+- Packaging: ajv and ajv-formats are runtime `dependencies` because the validator, executor, and credential contract import them; CI runs `npm ci` before the checks; a test rejects runtime imports of undeclared packages.
+- The secondary-index CLI test no longer depends on the calendar date.
 - Defined the distinction between advisory coordination claims, expiring leases, and enforced mutual exclusion; documented stale-state limits, atomic conflict checks, owner-checked release, fail-closed behavior, and required concurrency tests without claiming host deployment.
 - Clarified that the project is a whole-machine file-governance, shared-information, and unified-index framework rather than an unconditional background auto-organizer or a single Agent Skill.
 - Added architecture and Agent artifact lifecycle contracts for indexes, workspaces, deliverables, evidence, rollback material, caches, manifests, and private indexes.
@@ -11,6 +20,7 @@ All notable changes to the public framework are recorded here. Local inventories
 - Reframed the bounded transaction executor as an optional, authorized reference path and kept real manifests, inventories, evidence, and machine data outside GitHub.
 - Added the versioned task-handoff-v1 contract, semantic handoff validation for artifact relationships and completion state, synthetic workspace-host isolation example, and regression tests for artifact slots and Git/public-boundary separation.
 - Added the versioned vault-adapter-v1 request/response/audit/lifecycle contract, stable credential error classes, synthetic boundary-leak tests, safe audit projection, retry/idempotency rules, and rotation/revocation records. No vault, network client, or plaintext credential is included.
+- Added inventory-summary-v1 input validation, explicit authorization/coverage/freshness fields, JSONL and gzip JSONL handling, and equivalent linear/secondary path-substring search with explainable old-path, hold, and tombstone hits.
 
 ## 0.4.0
 
@@ -27,4 +37,3 @@ All notable changes to the public framework are recorded here. Local inventories
 ## 0.2.0
 
 - Established the single-source Skill, platform profiles, Downloads scenario, schemas, and the public/private framework boundary.
-- Added inventory-summary-v1 input validation, explicit authorization/coverage/freshness fields, JSONL and gzip JSONL handling, and equivalent linear/secondary path-substring search with explainable old-path, hold, and tombstone hits.

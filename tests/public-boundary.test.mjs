@@ -31,7 +31,7 @@ test("Git tracked files exclude local handoffs, inventories, and machine-specifi
     assert.deepEqual(
       leaks,
       [],
-      `Tracked file ${relPath} contains machine-specific or unpublished draft markers: ${JSON.stringify(leaks)}`,
+      `Tracked file ${relPath} contains machine-specific, personal, credential-shaped, or unpublished draft content: ${JSON.stringify(leaks)}`,
     );
   }
 });
@@ -53,4 +53,27 @@ test("scanTextForPublicBoundaryLeaks detects machine paths and draft markers", (
     findings.map((f) => f.rule),
     ["windows_drive_path", "posix_user_home", "unpublished_local_draft_marker"],
   );
+});
+
+test("scanTextForPublicBoundaryLeaks flags personal identifiers and credential shapes with redacted snippets", () => {
+  // 样本在运行时拼接，避免本测试文件自身触发门禁。
+  const samples = {
+    email_address: ["someone", "mail-provider.cn"].join("@"),
+    ipv4_address: [10, 20, 30, 40].join("."),
+    cn_mobile_number: "1" + "3800138000",
+    cn_resident_id: ["110105", "19900307", "1234"].join(""),
+    private_key_block: ["-----BEGIN", "RSA PRIVATE KEY-----"].join(" "),
+    credential_token: "gh" + "p_" + "A".repeat(36),
+    url_with_credentials: ["https://", "user", ":", "pass", "@", "host.invalid/x"].join(""),
+    jwt_material: ["eyJ" + "a".repeat(10), "b".repeat(10), "c".repeat(10)].join("."),
+  };
+  const allowed = [["dev", "example.com"].join("@"), [192, 0, 2, 10].join("."), ["bot", "users.noreply.github.com"].join("@")];
+  const sample = [...Object.values(samples), ...allowed].join("\n");
+  const findings = scanTextForPublicBoundaryLeaks(sample);
+  assert.deepEqual(findings.map((f) => f.rule), Object.keys(samples));
+  for (const finding of findings) {
+    const value = samples[finding.rule];
+    assert.ok(!finding.snippet.includes(value), "snippet must be redacted for " + finding.rule);
+    assert.match(finding.snippet, /…\[\d+ chars\]$/);
+  }
 });

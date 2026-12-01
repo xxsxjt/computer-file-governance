@@ -74,7 +74,13 @@ test("secondary index searches without linear manifest scan and detects stalenes
     assert.equal(oldPath.hits[0].matchPath, "old_path");
     assert.equal(oldPath.hits[0].explanation, "tombstone,old_path");
 
-    await writeFile(indexPath, JSON.stringify(index));
+    // CLI 子进程按真实时钟判断新鲜度；给它一个“现在”构建的索引，避免固定日期夹具过期后误判 stale。
+    // 上面的库级断言继续使用固定 now，保持确定性。
+    const cliIndex = await buildSecondaryIndex({
+      manifestPath,
+      summary: { ...fixture.summary, manifestPath },
+    });
+    await writeFile(indexPath, JSON.stringify(cliIndex));
     const { stdout } = await execFileAsync(process.execPath, [
       path.join(repoRoot, "bin", "cfg-find.mjs"),
       "alpha",

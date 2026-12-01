@@ -46,6 +46,7 @@
 - [x] P1-5 分类建议：基于名称、目录上下文、元数据、版本控制状态生成建议和置信度；默认只输出 dry-run，不自动移动；unknown 与 hold 保留。（框架合同检查点；本机实时状态见本地台账）
 - [x] P1-6 普通用户入口：提供命令或轻量交互的查询、预览、撤销、错误码表、人类可读解释；把低层路径、哈希与事务细节折叠到高级摘要后。（框架合同检查点；本机实时状态见本地台账）
 - [x] P1-7 适配示例：给出与常见搜索/文本检索/同步/版本控制工具共存的只读或可逆示例；不复制凭据、不扩大授权，不把第三方工具输出当权威。（框架合同检查点；本机实时状态见本地台账）
+- [x] P1-8 事务边界加固（可选事务参考路径）：未知/混合操作、相对路径、重复或被两项共用的路径在任何写入前拒绝；证据目录须在宿主声明的独立证据根内、与授权根互不包含且不经过链接（含已存在的 backups 链接），会让 manifest 不合 Schema 的证据目录在 plan 与 apply 阶段都拒绝；apply 只接受绑定 plan_sha256 的调用方审批记录，第一次改动前落盘 staged manifest，每项先标记再改动，manifest 独占创建、之后原子替换；备份写后即校验，copy/rename 不覆盖已有目标；rollback 重新声明授权根与证据根，复核 Schema、事务 ID、文件名与每条路径，先整体检查再按操作类型恢复，不覆盖重建的源，跳过从未写过或已恢复的条目，只在确认同样内容另有校验过的副本后才删除文件；中断或部分失败的事务回滚后收口为 rolled_back 或 failed。（合成反例、进程中断与变异测试；不证明宿主已接入真实审批系统；同用户进程间的检查-写入竞争、manifest 无签名仍是残余风险）
 
 ## P1-W 工作区与产物边界
 
@@ -67,9 +68,19 @@
 
 ## P2 工程与企业化
 
-- [x] P2-1 发布工程：CI、tag/release、CHANGELOG、SECURITY、CONTRIBUTING、CODEOWNERS、许可证与第三方来源核查。（框架合同检查点；本机实时状态见本地台账）
-- [x] P2-2 开发者体验：类型声明、exports/API 稳定性语义、错误码、覆盖率、benchmark、fuzz、SBOM/依赖审计、日志规范、国际化。（框架合同检查点；本机实时状态见本地台账）
-- [x] P2-3 企业控制：RBAC 映射、审计链防篡改、retention/legal hold、密钥轮换边界、SLA、可观测性、合规证据导出和事故预案。（框架合同检查点；本机实时状态见本地台账）
+- [ ] P2-1 发布工程（部分完成）：
+  - [x] CHANGELOG、SECURITY、CONTRIBUTING、CODEOWNERS、许可证与第三方来源核查文档。
+  - [x] CI 先 `npm ci` 再运行 npm test、npm pack --dry-run 与 git diff --check。（此前的工作流缺少依赖安装步骤，远端运行均失败；以远端最近一次运行结果为准）
+  - [ ] tag/release：尚无 tag 或 release。
+- [ ] P2-2 开发者体验（部分完成）：
+  - [x] exports/API 稳定性：tests/api-contract.test.mjs 固定 exports 映射。
+  - [x] 错误码：docs/user-guide.md 列出的错误码均由 lib/user-report.mjs 覆盖，有测试。
+  - [x] benchmark：scripts/benchmark-secondary-index.mjs，仅合成数据。
+  - [x] 依赖审计：docs/dependency-audit.md；运行时依赖声明为 dependencies，测试拦截发布入口导入未声明的包。
+  - [ ] 类型声明（无 .d.ts）、覆盖率、fuzz、SBOM、日志规范；国际化仅结果摘要支持 zh/en。
+- [ ] P2-3 企业控制（部分完成）：
+  - [x] RBAC 映射、哈希审计链、retention/legal hold、SLO 摘要与合规证据导出骨架：docs/enterprise-controls.md、lib/enterprise-controls.mjs 与测试；密钥轮换边界见 P2-V3。
+  - [ ] RBAC 未接入事务执行路径；无事故预案；SLA 只有 SLO 摘要，没有承诺与度量来源。
 
 ## P2-V Vault-backed 调用合同
 
