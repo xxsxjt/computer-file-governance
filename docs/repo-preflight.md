@@ -2,7 +2,7 @@
 
 # Repository Pre-Push & GitHub Preflight Check
 
-`cfg-validate --repo <path>` (backed by [`lib/repo-preflight.mjs`](../lib/repo-preflight.mjs) and MCP tool `cfg_repo_preflight`) runs a read-only governance and safety check on any local project repository **before** committing or pushing to GitHub. It never modifies files or `.gitignore`.
+`wsg-validate --repo <path>` (backed by [`lib/repo-preflight.mjs`](../lib/repo-preflight.mjs) and MCP tool `wsg_repo_preflight`) runs a read-only governance and safety check on any local project repository **before** committing or pushing to GitHub. It never modifies files or `.gitignore`.
 
 ---
 
@@ -27,19 +27,21 @@
 
 ```bash
 # Public GitHub preflight on tracked files (default)
-node bin/cfg-validate.mjs --repo /path/to/your-project
+node bin/wsg-validate.mjs --repo /path/to/your-project
 
 # Check only staged changes right before `git commit`
-node bin/cfg-validate.mjs --repo /path/to/your-project --scope staged
+node bin/wsg-validate.mjs --repo /path/to/your-project --scope staged
 
 # Private repository check (allows local paths, still blocks secrets)
-node bin/cfg-validate.mjs --repo /path/to/private-repo --profile private
+node bin/wsg-validate.mjs --repo /path/to/private-repo --profile private
 
 # Custom policy exemptions + JSON output
-node bin/cfg-validate.mjs --repo /path/to/your-project --config /path/to/preflight-policy.json --json
+node bin/wsg-validate.mjs --repo /path/to/your-project --config /path/to/preflight-policy.json --json
 ```
 
-### Optional Policy Config (`preflight-policy.json`)
+### Optional Project Policy Config (`.wsg-preflight.json`)
+
+Place `.wsg-preflight.json` at repository root (loaded automatically when present) or pass `--config <path>`:
 
 ```json
 {
@@ -58,8 +60,8 @@ Save as `.git/hooks/pre-push` (and run `chmod +x .git/hooks/pre-push` on POSIX):
 ```sh
 #!/bin/sh
 set -e
-CFG_DIR="/opt/computer-file-governance"
-exec node "$CFG_DIR/bin/cfg-validate.mjs" --repo . --scope tracked --profile public
+WSG_DIR="/opt/workspace-governance"
+exec node "$WSG_DIR/bin/wsg-validate.mjs" --repo . --scope tracked --profile public
 ```
 
 Or use `--scope staged` inside `.git/hooks/pre-commit` to block mistakes before a commit is even created.
@@ -84,24 +86,24 @@ jobs:
         with:
           path: target-repo
 
-      - name: Checkout computer-file-governance
+      - name: Checkout workspace-governance
         uses: actions/checkout@v4
         with:
-          repository: xxsxjt/computer-file-governance
-          path: cfg-tool
+          repository: xxsxjt/workspace-governance
+          path: wsg-tool
 
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
 
       - name: Run repository preflight
-        run: node cfg-tool/bin/cfg-validate.mjs --repo target-repo --scope tracked --profile public
+        run: node wsg-tool/bin/wsg-validate.mjs --repo target-repo --scope tracked --profile public
 ```
 
 ---
 
-## 5. MCP Tool (`cfg_repo_preflight`) for AI Assistants
+## 5. MCP Tool (`wsg_repo_preflight`) for AI Assistants
 
-When connected via [`bin/cfg-mcp.mjs`](mcp-server.en.md), AI agents can call read-only `cfg_repo_preflight` before `git commit` or `git push`:
+When connected via [`bin/wsg-mcp.mjs`](mcp-server.en.md), AI agents can call read-only `wsg_repo_preflight` before `git commit` or `git push`:
 - Strictly restricted to `authorized_roots`.
 - Returns structured `{ ok, status, filesScanned, exemptedCount, findings, warnings, summary }` with redacted snippets.

@@ -5,10 +5,10 @@ import { createInterface } from "node:readline";
 import path from "node:path";
 import { assessIndexFreshness, buildSecondaryIndex, loadSecondaryIndex, normalizePathForQuery, querySecondaryIndex } from "../lib/secondary-index.mjs";
 
-const DEFAULT_SUMMARY = process.env.CFG_INVENTORY_SUMMARY ?? null;
+const DEFAULT_SUMMARY = process.env.WSG_INVENTORY_SUMMARY ?? null;
 
 function usage(code = 2) {
-  process.stderr.write("Usage: cfg-find <query> [--root <id>] [--kind file|directory|reparse] [--limit <n>] [--summary <path>] [--index <path>] [--build-index <path>] [--max-age-ms <n>] [--json]\n");
+  process.stderr.write("Usage: wsg-find <query> [--root <id>] [--kind file|directory|reparse] [--limit <n>] [--summary <path>] [--index <path>] [--build-index <path>] [--max-age-ms <n>] [--json]\n");
   process.exit(code);
 }
 
@@ -31,7 +31,7 @@ for (let i = 0; i < args.length; i += 1) {
 if (!Number.isInteger(opts.limit) || opts.limit < 1) usage();
 if (!Number.isFinite(opts.maxAgeMs) || opts.maxAgeMs < 0) usage();
 if (!opts.summary) {
-  process.stderr.write("ERROR: pass --summary <path> or set CFG_INVENTORY_SUMMARY to the local inventory summary\n");
+  process.stderr.write("ERROR: pass --summary <path> or set WSG_INVENTORY_SUMMARY to the local inventory summary\n");
   process.exit(2);
 }
 

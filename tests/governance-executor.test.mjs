@@ -16,7 +16,7 @@ const linkType = process.platform === "win32" ? "junction" : "dir";
 const exists = (target) => access(target).then(() => true, () => false);
 
 async function withFixture(run) {
-  const base = await mkdtemp(path.join(os.tmpdir(), "cfg-tidy-"));
+  const base = await mkdtemp(path.join(os.tmpdir(), "wsg-tidy-"));
   const root = path.join(base, "root");
   const evidenceRoot = path.join(base, "evidence-root");
   await mkdir(path.join(root, "organized"), { recursive: true });
@@ -484,9 +484,9 @@ test("rollback never overwrites a recreated source and resumes once the conflict
   assert.equal(await readFile(f.src, "utf8"), "tidied payload");
   assert.equal(await exists(f.dst), false);
 }));
-test("cfg-tidy CLI binds apply to the dry-run digest and rolls back with explicit scope", () => withFixture(async (f) => {
-  const cli = path.join(repoRoot, "bin", "cfg-tidy.mjs");
-  const env = { ...process.env, CFG_EVIDENCE_ROOT: "" };
+test("wsg-tidy CLI binds apply to the dry-run digest and rolls back with explicit scope", () => withFixture(async (f) => {
+  const cli = path.join(repoRoot, "bin", "wsg-tidy.mjs");
+  const env = { ...process.env, WSG_EVIDENCE_ROOT: "" };
   const node = (args) => execFileAsync(process.execPath, [cli, ...args], { env });
   const planPath = path.join(f.base, "plan.json");
   await writeFile(planPath, JSON.stringify(planFor(f, [{ source: f.src, destination: f.dst }])), "utf8");
@@ -529,10 +529,10 @@ test("an apply killed part-way leaves a schema-valid manifest that rollback can 
   const approvalPath = path.join(f.base, "approval.json");
   await writeFile(planPath, JSON.stringify(plan), "utf8");
   await writeFile(approvalPath, JSON.stringify(approvalFor(plan)), "utf8");
-  const cli = path.join(repoRoot, "bin", "cfg-tidy.mjs");
+  const cli = path.join(repoRoot, "bin", "wsg-tidy.mjs");
   const child = spawn(process.execPath, [cli, "apply", planPath, "--evidence-root", f.evidenceRoot, "--approval", approvalPath], {
     stdio: "ignore",
-    env: { ...process.env, CFG_EVIDENCE_ROOT: "" },
+    env: { ...process.env, WSG_EVIDENCE_ROOT: "" },
   });
   let finished = false;
   const exited = new Promise((resolve) => child.once("exit", () => { finished = true; resolve(); }));

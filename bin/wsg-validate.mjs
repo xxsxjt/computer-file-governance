@@ -12,8 +12,8 @@ import { runRepoPreflight } from "../lib/repo-preflight.mjs";
 function usage() {
   process.stderr.write(
     "Usage:\n" +
-      "  cfg-validate [--kind auto|index|inventory|transaction|credential] <file.json...>\n" +
-      "  cfg-validate --repo <path> [--scope tracked|staged|all] [--profile public|private] [--max-file-kb <n>] [--config <policy.json>] [--allow-non-git] [--json]\n",
+      "  wsg-validate [--kind auto|index|inventory|transaction|credential] <file.json...>\n" +
+      "  wsg-validate --repo <path> [--scope tracked|staged|all] [--profile public|private] [--max-file-kb <n>] [--config <policy.json>] [--allow-non-git] [--json]\n",
   );
   process.exit(2);
 }

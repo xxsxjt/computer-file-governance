@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/computer-file-governance/inventory-summary-v1.json",
-  "title": "Computer File Governance Inventory Summary",
+  "$id": "https://example.invalid/workspace-governance/inventory-summary-v1.json",
+  "title": "Workspace Governance Inventory Summary",
   "description": "A private, minimally sufficient contract describing an authorized metadata manifest, its scope, provenance, freshness, and query semantics.",
   "$defs": {
     "opaqueRef": {

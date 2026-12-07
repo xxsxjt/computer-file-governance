@@ -53,7 +53,7 @@ test("mapPrivacyToHostBinary maps 5-level governance privacy conservatively to b
 });
 
 test("preflightItemPaths and computeFileFingerprint validate containment, conflicts, links, and hashes", async () => {
-  const tempRoot = await mkdtemp(path.join(os.tmpdir(), "cfg-preflight-"));
+  const tempRoot = await mkdtemp(path.join(os.tmpdir(), "wsg-preflight-"));
   try {
     const authorizedDir = path.join(tempRoot, "authorized");
     const outsideDir = path.join(tempRoot, "outside");
@@ -114,8 +114,8 @@ test("preflightItemPaths and computeFileFingerprint validate containment, confli
   }
 });
 
-test("cfg-validate CLI validates synthetic fixtures and exits non-zero on invalid records", async () => {
-  const cliPath = path.resolve(new URL("../bin/cfg-validate.mjs", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+test("wsg-validate CLI validates synthetic fixtures and exits non-zero on invalid records", async () => {
+  const cliPath = path.resolve(new URL("../bin/wsg-validate.mjs", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
   const validFile = path.resolve(new URL("./fixtures/transaction-manifest-planned.valid.json", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
   const invalidFile = path.resolve(new URL("./fixtures/transaction-manifest-parent-traversal.invalid.json", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
   const credentialFile = path.resolve(new URL("./fixtures/vault-adapter-request.valid.json", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));

@@ -2,7 +2,7 @@
 
 ## 1. Original Implementation
 
-All original source code, scripts, and documentation authored in `xxsxjt/computer-file-governance` (Cross-agent file governance for computers and servers: classification, canonical indexes, reversible changes, and verification.) are licensed under **GNU AGPLv3** (see [LICENSE](./LICENSE)).
+All original source code, scripts, and documentation authored in `xxsxjt/workspace-governance` (Cross-agent file governance for computers and servers: classification, canonical indexes, reversible changes, and verification.) are licensed under **GNU AGPLv3** (see [LICENSE](./LICENSE)).
 
 ## 2. Third-Party Compatibility & Asset Boundaries
 

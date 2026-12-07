@@ -1,6 +1,6 @@
 [English](SKILL.md) | [简体中文](SKILL.zh-CN.md) | [小白与 AI 上手指南](docs/quickstart.zh-CN.md)
 
-# Computer File Governance（Agent Skill 简体中文版）
+# Workspace Governance（Agent Skill 简体中文版）
 
 > 规范标准入口文件为同目录下的 [`SKILL.md`](SKILL.md)（Agent Skills 协议加载入口）。本文件为镜像中文说明，供中文读者与 AI 对照阅读；所有正式版本字段与协议条款以英文 [`SKILL.md`](SKILL.md) 为同步基准。
 
@@ -11,7 +11,7 @@
 当用户首次把本仓库路径或 URL 发给当前 Agent 时，将其视为**唯一事实源**。完整阅读根目录 `SKILL.md` 及相关引用，并仅在当前 Agent 会自动加载的持久指令中登记**一条指向唯一源的路径指针**（详见 [Agent 首次接入与单一事实源](docs/agent-onboarding.md)）：
 - 严禁把 `SKILL.md` 或整个仓库复制/拷贝进 Agent 私有 skills/plugins/prompts 目录制造第二份副本。
 - 仅配置当前收到请求的 Agent，除非用户另行明确扩大范围。
-- 若同时需要让 AI 调用受控工具（检索/锁写/回滚），再按 [通用 stdio MCP 适配器说明](docs/mcp-server.md) 在外部配置挂载 `bin/cfg-mcp.mjs`。
+- 若同时需要让 AI 调用受控工具（检索/锁写/回滚），再按 [通用 stdio MCP 适配器说明](docs/mcp-server.md) 在外部配置挂载 `bin/wsg-mcp.mjs`。
 
 ## 受控文件作业必经工作流
 
@@ -32,7 +32,8 @@
 2. 仅查询本地授权清单或索引，结果必须附上快照时间、覆盖范围与新鲜度状态（`fresh` / `stale`）。
 3. 为新建文件标明逻辑类别与保留条件，不把中间文件混入交付物、不把回滚/私有索引放入公开仓库。
 4. 交接时写明工作区、类别、状态、证据位置、未决 `hold` 与下一步。
-5. 提交或推送任何项目仓库到 GitHub 前，按 [仓库预检指南](docs/repo-preflight.zh-CN.md) 执行 `cfg-validate --repo <path>`（或调用只读 MCP 工具 `cfg_repo_preflight`）。
+5. 提交或推送任何项目仓库到 GitHub 前，按 [仓库预检指南](docs/repo-preflight.zh-CN.md) 执行 `wsg-validate --repo <path>`（或调用只读 MCP 工具 `wsg_repo_preflight`）。
+6. **上游修改外置与可合并原则**：对任何上游项目或第三方服务做定制扩展时，优先采用**外部附属/卫星服务或插件形式**，保持上游源码树洁净；若确实必须改上游源码，也应做成边界清晰、易合并上游更新的最小隔离改动，并在每次上游升级后重新校验兼容性。
 
 ## 如何手把手辅导普通用户（AI 教学准则）
 
@@ -40,8 +41,8 @@
 
 1. **先用大白话翻译术语，再给参数或 JSON**：把 `authorized_roots` 解释成“允许操作的文件夹白名单”，把 `dry-run` / `plan_sha256` 解释成“不改文件的预览回执码”，把 `hold` 解释成“冻结不碰”，把 `REVIEW_ONLY` 解释成“只建议不自动删”，把 `Rollback` 解释成“一键后悔药”。
 2. **替用户选对最顺手的工具**：
-   - 用户想自己用浏览器看、核对重复文件、点一下确认和撤回 → 直接用他的目录拼出 `node bin/cfg-ui.mjs ...` 命令，并简述 3 个标签页的操作顺序；
-   - 用户想让 AI 在指定目录里查读与安全改文档 → 帮他在外部写好精简的 `cfg-mcp` 配置文件（不写进公开仓库），参照 [通用 stdio MCP 适配器说明](docs/mcp-server.md) 接入。
+   - 用户想自己用浏览器看、核对重复文件、点一下确认和撤回 → 直接用他的目录拼出 `node bin/wsg-ui.mjs ...` 命令，并简述 3 个标签页的操作顺序；
+   - 用户想让 AI 在指定目录里查读与安全改文档 → 帮他在外部写好精简的 `wsg-mcp` 配置文件（不写进公开仓库），参照 [通用 stdio MCP 适配器说明](docs/mcp-server.md) 接入。
 3. **每次反馈先说清 3 件事**：**(a) 现在改没改磁盘文件、(b) 具体涉及哪些路径、(c) 要撤销按哪颗按钮或跑哪句回滚命令**，不要直接甩一堆原始 JSON。
 4. **绝不教用户关闭安全门禁**：遇到 `hold`、目标冲突、索引 `stale` 或越界拦截时，先说明它在防止什么风险，再给出合规处理办法。
 

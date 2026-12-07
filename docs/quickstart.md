@@ -2,7 +2,7 @@
 
 # Beginner & AI Collaboration Quickstart
 
-If you have never used a CLI governance tool before, start here. This guide explains what **Computer File Governance** does in everyday terms, how to click through the local browser UI without an AI, how to connect your AI assistant safely, and how AI assistants should coach new users.
+If you have never used a CLI governance tool before, start here. This guide explains what **Workspace Governance** does in everyday terms, how to click through the local browser UI without an AI, how to connect your AI assistant safely, and how AI assistants should coach new users.
 
 ---
 
@@ -21,30 +21,30 @@ Think of it as **a safety belt + search bar + undo button** for important folder
 
 | If you want to... | Use this | Needs AI? | Plain-language summary |
 | --- | --- | --- | --- |
-| Click buttons in a browser, preview moves, and click Undo | **Local Human GUI** (`bin/cfg-ui.mjs`) | **No (0 LLM)** | Safest way for humans to search indexes, inspect duplicates, approve one move, and roll back visually |
-| Let your AI assistant find files, check rules, and safely edit docs | **MCP Server** (`bin/cfg-mcp.mjs`) + [`SKILL.md`](../SKILL.md) | **Yes** | Gives AI safe read/write tools with mutex locks, secret leak checks, backups, and auto-rollback |
-| Run quick terminal commands or scripts | **CLI** (`cfg-find`, `cfg-suggest`, `cfg-duplicates`, `cfg-tidy`) | Optional | Fast one-shot lookups, dry-run tagging, or scripted transactions |
+| Click buttons in a browser, preview moves, and click Undo | **Local Human GUI** (`bin/wsg-ui.mjs`) | **No (0 LLM)** | Safest way for humans to search indexes, inspect duplicates, approve one move, and roll back visually |
+| Let your AI assistant find files, check rules, and safely edit docs | **MCP Server** (`bin/wsg-mcp.mjs`) + [`SKILL.md`](../SKILL.md) | **Yes** | Gives AI safe read/write tools with mutex locks, secret leak checks, backups, and auto-rollback |
+| Run quick terminal commands or scripts | **CLI** (`wsg-find`, `wsg-suggest`, `wsg-duplicates`, `wsg-tidy`) | Optional | Fast one-shot lookups, dry-run tagging, or scripted transactions |
 
 ---
 
-## 3. Beginner 3-Minute Walkthrough: Using the Browser UI (`cfg-ui`)
+## 3. Beginner 3-Minute Walkthrough: Using the Browser UI (`wsg-ui`)
 
 > Prerequisites: Node.js 20+ installed, and dependencies installed once in the repository folder (`npm install`).
 
 ### Step 1: Pick 2 safe folders
 Before starting, decide on:
-1. **Your Managed Folder** (`--root`): e.g. `/srv/governance/managed-docs` — the only folder `cfg-ui` is allowed to read/move files inside.
-2. **Your Receipt Folder** (`--evidence-root` and `--evidence-dir`): e.g. `/var/lib/cfg-evidence` — a separate folder where undo receipts and backups are stored.
+1. **Your Managed Folder** (`--root`): e.g. `/srv/governance/managed-docs` — the only folder `wsg-ui` is allowed to read/move files inside.
+2. **Your Receipt Folder** (`--evidence-root` and `--evidence-dir`): e.g. `/var/lib/wsg-evidence` — a separate folder where undo receipts and backups are stored.
 3. *(Optional)* **An Index Summary File** (`--summary`): if you already have a local index snapshot (`inventory-summary.json`), pass it so Tab 1 & Tab 2 can search files and detect duplicates.
 
 ### Step 2: Start the local console
 Run inside the repository folder:
 
 ```bash
-node bin/cfg-ui.mjs \
+node bin/wsg-ui.mjs \
   --root /srv/governance/managed-docs \
-  --evidence-root /var/lib/cfg-evidence \
-  --evidence-dir /var/lib/cfg-evidence/ui-runs
+  --evidence-root /var/lib/wsg-evidence \
+  --evidence-dir /var/lib/wsg-evidence/ui-runs
 ```
 
 The terminal prints a JSON block with a one-time URL like:
@@ -78,33 +78,33 @@ There are two ways to connect this framework to an AI assistant—and they work 
 Do **not** copy files into hidden AI config folders. Keep **one canonical clone** of this repository, and simply tell your AI assistant the repository path using a prompt like:
 
 ```text
-Please read /path/to/computer-file-governance/SKILL.md and onboard this skill for this agent following docs/agent-onboarding.en.md. Keep only a pointer in my global instructions—do not copy or duplicate the repo files.
+Please read /path/to/workspace-governance/SKILL.md and onboard this skill for this agent following docs/agent-onboarding.en.md. Keep only a pointer in my global instructions—do not copy or duplicate the repo files.
 ```
 
 What happens next:
 - The AI reads [`SKILL.md`](../SKILL.md) and saves only a short pointer in your active AI client's global rules (see [`docs/agent-onboarding.en.md`](agent-onboarding.en.md)).
 - Every future update to the repository automatically applies to all connected AI agents.
 
-### Method B: Give the AI Safe Live Tools (`cfg-mcp`)
-If your AI client supports **MCP (Model Context Protocol)** (such as Claude Code, Codex CLI, OpenCode, Gemini CLI, Antigravity, or Pi), create a small external config file (outside this repo) declaring your allowed folders and hook it up to `bin/cfg-mcp.mjs`:
+### Method B: Give the AI Safe Live Tools (`wsg-mcp`)
+If your AI client supports **MCP (Model Context Protocol)** (such as Claude Code, Codex CLI, OpenCode, Gemini CLI, Antigravity, or Pi), create a small external config file (outside this repo) declaring your allowed folders and hook it up to `bin/wsg-mcp.mjs`:
 
 1. Create `workspace.mcp.json`:
    ```json
    {
      "authorized_roots": ["/srv/governance/managed-docs"],
-     "lock_dir": "/var/lib/cfg-mcp/locks",
-     "backup_dir": "/var/lib/cfg-mcp/backups",
+     "lock_dir": "/var/lib/wsg-mcp/locks",
+     "backup_dir": "/var/lib/wsg-mcp/backups",
      "leak_profile": "strict",
      "require_lf": true
    }
    ```
-2. Register `cfg-mcp` in your AI client's MCP settings (see [`docs/mcp-server.en.md`](mcp-server.en.md) for JSON & TOML examples):
-   - JSON clients (`mcpServers`): `"command": "node"`, `"args": ["/opt/computer-file-governance/bin/cfg-mcp.mjs", "--config", "/etc/cfg-mcp/workspace.mcp.json"]`
-   - TOML clients: `command = "node"`, `args = ["/opt/computer-file-governance/bin/cfg-mcp.mjs", "--config", "/etc/cfg-mcp/workspace.mcp.json"]`
+2. Register `wsg-mcp` in your AI client's MCP settings (see [`docs/mcp-server.en.md`](mcp-server.en.md) for JSON & TOML examples):
+   - JSON clients (`mcpServers`): `"command": "node"`, `"args": ["/opt/workspace-governance/bin/wsg-mcp.mjs", "--config", "/etc/wsg-mcp/workspace.mcp.json"]`
+   - TOML clients: `command = "node"`, `args = ["/opt/workspace-governance/bin/wsg-mcp.mjs", "--config", "/etc/wsg-mcp/workspace.mcp.json"]`
 
 Your AI now gets **8 bounded tools**:
-- **6 Read-Only Tools**: `cfg_find`, `cfg_duplicates`, `cfg_suggest`, `cfg_validate`, `cfg_managed_lookup`, `cfg_repo_preflight` (pre-commit/pre-push repository safety check; see [Repository Preflight Guide](repo-preflight.md))
-- **2 Protected Write Tools**: `cfg_managed_write` (single file) and `cfg_managed_write_batch` (atomic multi-file transaction with sorted locks, secret leak scan, SHA-256 backup, optional post-write validator, and automatic rollback if validation fails).
+- **6 Read-Only Tools**: `wsg_find`, `wsg_duplicates`, `wsg_suggest`, `wsg_validate`, `wsg_managed_lookup`, `wsg_repo_preflight` (pre-commit/pre-push repository safety check; see [Repository Preflight Guide](repo-preflight.md))
+- **2 Protected Write Tools**: `wsg_managed_write` (single file) and `wsg_managed_write_batch` (atomic multi-file transaction with sorted locks, secret leak scan, SHA-256 backup, optional post-write validator, and automatic rollback if validation fails).
 
 ---
 
@@ -115,23 +115,23 @@ When an AI loads [`SKILL.md`](../SKILL.md) and interacts with a non-technical us
 1. **Speak in everyday analogies first, tool flags second**:
    - Instead of leading with `plan_sha256` or `authorized_roots`, say: *"I've locked editing to this one folder only, generated a no-change preview receipt first, and prepared a one-click undo backup."*
 2. **Recommend the right interface for the human**:
-   - Human wants to visually browse, check duplicates, or approve moves personally? -> Give a ready-to-run `cfg-ui` command for their folder and explain the 3 tabs in 3 lines.
-   - Human wants the AI to maintain docs/indexes cleanly? -> Help wire `cfg-mcp` with a separate `authorized_roots` config and test one safe lookup first.
+   - Human wants to visually browse, check duplicates, or approve moves personally? -> Give a ready-to-run `wsg-ui` command for their folder and explain the 3 tabs in 3 lines.
+   - Human wants the AI to maintain docs/indexes cleanly? -> Help wire `wsg-mcp` with a separate `authorized_roots` config and test one safe lookup first.
 3. **Never dump raw JSON without a 3-line summary**:
    - Always state first: **(1) What happened (or didn't change yet), (2) Exact affected paths, (3) How to undo or what to check next**.
 4. **Never train users to bypass safety checks**:
-   - Explain *why* `hold`, `destination_exists_conflict`, `stale index`, or `CFG_E_PATH_CONTAINMENT` triggered, and offer the safe resolution instead of weakening rules.
+   - Explain *why* `hold`, `destination_exists_conflict`, `stale index`, or `WSG_E_PATH_CONTAINMENT` triggered, and offer the safe resolution instead of weakening rules.
 
 ### Copy-Paste Prompts Beginners Can Send to Their AI
-- *"Help me start the local `cfg-ui` browser console for my folder `<your-folder>`, and explain step-by-step how to preview moving one file and roll it back."*
+- *"Help me start the local `wsg-ui` browser console for my folder `<your-folder>`, and explain step-by-step how to preview moving one file and roll it back."*
 - *"Check if my folder `<your-folder>` is safe to organize without touching any `hold` or unknown files, and give me a plain-language summary first."*
-- *"Help me connect `bin/cfg-mcp.mjs` to this AI client so you can only read and edit inside `<your-folder>`, with automatic backups."*
+- *"Help me connect `bin/wsg-mcp.mjs` to this AI client so you can only read and edit inside `<your-folder>`, with automatic backups."*
 
 ---
 
 ## 6. Plain-Language Troubleshooting
 
-- **Why did it refuse my path (`CFG_E_PATH_CONTAINMENT` / outside root)?**
+- **Why did it refuse my path (`WSG_E_PATH_CONTAINMENT` / outside root)?**
   The path is outside the folders you listed in `--root` / `authorized_roots`, or passes through a symlink/junction. Put both source and destination inside the authorized folder.
 - **Why does Tab 1 say `stale`?**
   Your index snapshot file (`inventory-summary.json`) was generated earlier than the secondary index or the underlying manifest changed. Rebuild the secondary index or refresh your local snapshot—never treat a stale snapshot as live disk truth.

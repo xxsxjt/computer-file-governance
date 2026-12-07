@@ -10,10 +10,10 @@ import { fileURLToPath } from "node:url";
 import { managedLookup, managedWrite, managedWriteBatch } from "../lib/managed-write.mjs";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
-const mcpBin = path.join(repoRoot, "bin/cfg-mcp.mjs");
+const mcpBin = path.join(repoRoot, "bin/wsg-mcp.mjs");
 
 async function withWorkspace(fn) {
-  const base = await mkdtemp(path.join(os.tmpdir(), "cfg-mcp-test-"));
+  const base = await mkdtemp(path.join(os.tmpdir(), "wsg-mcp-test-"));
   const root = path.join(base, "root");
   const outside = path.join(base, "outside");
   const lockDir = path.join(base, "locks");
@@ -218,7 +218,7 @@ test("managedWrite rolls back atomically and preserves original bytes when post_
     assert.equal(manifest.status, "rolled_back");
   }));
 
-test("cfg-mcp stdio server exposes v1 tools and executes lookup, validate, suggest, find, duplicates, and managed write", () =>
+test("wsg-mcp stdio server exposes v1 tools and executes lookup, validate, suggest, find, duplicates, and managed write", () =>
   withWorkspace(async ({ base, root, lockDir, backupDir }) => {
     const doc = path.join(root, "guide.md");
     await writeFile(doc, "# Guide\nphase: init\n", "utf8");
@@ -298,39 +298,39 @@ test("cfg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
 
     try {
       const init = await rpc("initialize", { protocolVersion: "2024-11-05" });
-      assert.equal(init.result.serverInfo.name, "computer-file-governance-mcp");
+      assert.equal(init.result.serverInfo.name, "workspace-governance-mcp");
 
       const list = await rpc("tools/list");
       const names = list.result.tools.map((t) => t.name).sort();
       assert.deepEqual(names, [
-        "cfg_duplicates",
-        "cfg_find",
-        "cfg_managed_lookup",
-        "cfg_managed_write",
-        "cfg_managed_write_batch",
-        "cfg_repo_preflight",
-        "cfg_suggest",
-        "cfg_validate",
+        "wsg_duplicates",
+        "wsg_find",
+        "wsg_managed_lookup",
+        "wsg_managed_write",
+        "wsg_managed_write_batch",
+        "wsg_repo_preflight",
+        "wsg_suggest",
+        "wsg_validate",
       ]);
 
-      const findRes = await rpc("tools/call", { name: "cfg_find", arguments: { query: "guide" } });
+      const findRes = await rpc("tools/call", { name: "wsg_find", arguments: { query: "guide" } });
       assert.equal(findRes.result.isError, false);
       assert.equal(findRes.result.structuredContent.hits.length, 1);
 
       const suggestRes = await rpc("tools/call", {
-        name: "cfg_suggest",
+        name: "wsg_suggest",
         arguments: { input: { name: "README.md", directoryContext: "docs" } },
       });
       assert.equal(suggestRes.result.structuredContent.appliesMutation, false);
 
       const lookupRes = await rpc("tools/call", {
-        name: "cfg_managed_lookup",
+        name: "wsg_managed_lookup",
         arguments: { query: "phase: init" },
       });
       assert.equal(lookupRes.result.structuredContent.hits.length, 1);
 
       const writeRes = await rpc("tools/call", {
-        name: "cfg_managed_write",
+        name: "wsg_managed_write",
         arguments: { targetPath: doc, oldText: "phase: init", content: "phase: active" },
       });
       assert.equal(writeRes.result.isError, false);
@@ -343,7 +343,7 @@ test("cfg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
 
       const batchDoc = path.join(root, "extra.md");
       const batchRes = await rpc("tools/call", {
-        name: "cfg_managed_write_batch",
+        name: "wsg_managed_write_batch",
         arguments: {
           items: [
             { targetPath: batchDoc, mode: "create", content: "# Extra\n" },
@@ -358,14 +358,14 @@ test("cfg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
       assert.equal(await readFile(doc, "utf8"), "# Guide\nphase: batch_verified\n");
 
       const preflightInside = await rpc("tools/call", {
-        name: "cfg_repo_preflight",
+        name: "wsg_repo_preflight",
         arguments: { repoPath: root, scope: "all" },
       });
       assert.equal(preflightInside.result.isError, false);
       assert.equal(preflightInside.result.structuredContent.ok, true);
 
       const preflightOutside = await rpc("tools/call", {
-        name: "cfg_repo_preflight",
+        name: "wsg_repo_preflight",
         arguments: { repoPath: repoRoot, scope: "tracked" },
       });
       assert.equal(preflightOutside.result.isError, true);

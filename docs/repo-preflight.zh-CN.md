@@ -1,8 +1,8 @@
 [English](repo-preflight.md) | [简体中文](repo-preflight.zh-CN.md)
 
-# 任意项目上传 GitHub 前一键安检（`cfg-validate --repo`）
+# 任意项目上传 GitHub 前一键安检（`wsg-validate --repo`）
 
-`cfg-validate --repo <path>`（核心逻辑在 [`lib/repo-preflight.mjs`](../lib/repo-preflight.mjs)，并同步暴露只读 MCP 工具 `cfg_repo_preflight`）用于在执行 `git commit` 或推送 GitHub 前，对**任意外部项目目录**做只读、零写盘的安全与产物隔离体检。
+`wsg-validate --repo <path>`（核心逻辑在 [`lib/repo-preflight.mjs`](../lib/repo-preflight.mjs)，并同步暴露只读 MCP 工具 `wsg_repo_preflight`）用于在执行 `git commit` 或推送 GitHub 前，对**任意外部项目目录**做只读、零写盘的安全与产物隔离体检。
 
 ---
 
@@ -27,19 +27,21 @@
 
 ```bash
 # 推公开 GitHub 前全面体检（默认 tracked + public + 500KiB）
-node bin/cfg-validate.mjs --repo /path/to/your-project
+node bin/wsg-validate.mjs --repo /path/to/your-project
 
 # 提交前只检查暂存区（git add 后、git commit 前）
-node bin/cfg-validate.mjs --repo /path/to/your-project --scope staged
+node bin/wsg-validate.mjs --repo /path/to/your-project --scope staged
 
 # 检查私有仓（放行本机路径，依然严拦密钥）
-node bin/cfg-validate.mjs --repo /path/to/private-repo --profile private
+node bin/wsg-validate.mjs --repo /path/to/private-repo --profile private
 
 # 指定豁免策略并输出 JSON
-node bin/cfg-validate.mjs --repo /path/to/your-project --config /path/to/preflight-policy.json --json
+node bin/wsg-validate.mjs --repo /path/to/your-project --config /path/to/preflight-policy.json --json
 ```
 
-### 可选策略文件示例（`preflight-policy.json`）
+### 可选项目策略文件（`.wsg-preflight.json`）
+
+在仓库根目录放置 `.wsg-preflight.json` 时会自动加载，也可通过 `--config <path>` 手动指定：
 
 ```json
 {
@@ -58,8 +60,8 @@ node bin/cfg-validate.mjs --repo /path/to/your-project --config /path/to/preflig
 ```sh
 #!/bin/sh
 set -e
-CFG_DIR="/opt/computer-file-governance"
-exec node "$CFG_DIR/bin/cfg-validate.mjs" --repo . --scope tracked --profile public
+WSG_DIR="/opt/workspace-governance"
+exec node "$WSG_DIR/bin/wsg-validate.mjs" --repo . --scope tracked --profile public
 ```
 
 如果希望在每次 `git commit` 前就拦截暂存区失误，放到 `.git/hooks/pre-commit` 并把 `--scope tracked` 改为 `--scope staged`。
@@ -84,24 +86,24 @@ jobs:
         with:
           path: target-repo
 
-      - name: Checkout computer-file-governance
+      - name: Checkout workspace-governance
         uses: actions/checkout@v4
         with:
-          repository: xxsxjt/computer-file-governance
-          path: cfg-tool
+          repository: xxsxjt/workspace-governance
+          path: wsg-tool
 
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
 
       - name: Run repository preflight
-        run: node cfg-tool/bin/cfg-validate.mjs --repo target-repo --scope tracked --profile public
+        run: node wsg-tool/bin/wsg-validate.mjs --repo target-repo --scope tracked --profile public
 ```
 
 ---
 
-## 5. 给 AI 用：MCP 工具 `cfg_repo_preflight`
+## 5. 给 AI 用：MCP 工具 `wsg_repo_preflight`
 
-接入 [`bin/cfg-mcp.mjs`](mcp-server.md) 后，AI 在帮用户执行 `git commit` / `git push` 前可直接调用只读工具 `cfg_repo_preflight`：
+接入 [`bin/wsg-mcp.mjs`](mcp-server.md) 后，AI 在帮用户执行 `git commit` / `git push` 前可直接调用只读工具 `wsg_repo_preflight`：
 - 严格受 `authorized_roots` 边界限制；
 - 返回脱敏后的 `{ ok, status, filesScanned, exemptedCount, findings, warnings, summary }`。

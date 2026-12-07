@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/computer-file-governance/transaction-manifest-v1.json",
-  "title": "Computer File Governance Transaction Manifest",
+  "$id": "https://example.invalid/workspace-governance/transaction-manifest-v1.json",
+  "title": "Workspace Governance Transaction Manifest",
   "$defs": {
     "localReference": {
       "type": "string",

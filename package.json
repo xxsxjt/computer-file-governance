@@ -1,5 +1,5 @@
 {
-  "name": "computer-file-governance",
+  "name": "workspace-governance",
   "version": "0.6.0",
   "description": "Whole-machine file governance, shared information, and unified indexing framework for people and agents, with workspace/artifact and vault-backed adapter support.",
   "private": false,
@@ -22,13 +22,13 @@
     "./schemas/*": "./schemas/*"
   },
   "bin": {
-    "cfg-validate": "./bin/cfg-validate.mjs",
-    "cfg-find": "./bin/cfg-find.mjs",
-    "cfg-duplicates": "./bin/cfg-duplicates.mjs",
-    "cfg-suggest": "./bin/cfg-suggest.mjs",
-    "cfg-tidy": "./bin/cfg-tidy.mjs",
-    "cfg-mcp": "./bin/cfg-mcp.mjs",
-    "cfg-ui": "./bin/cfg-ui.mjs"
+    "wsg-validate": "./bin/wsg-validate.mjs",
+    "wsg-find": "./bin/wsg-find.mjs",
+    "wsg-duplicates": "./bin/wsg-duplicates.mjs",
+    "wsg-suggest": "./bin/wsg-suggest.mjs",
+    "wsg-tidy": "./bin/wsg-tidy.mjs",
+    "wsg-mcp": "./bin/wsg-mcp.mjs",
+    "wsg-ui": "./bin/wsg-ui.mjs"
   },
   "files": [
     "SKILL.md",

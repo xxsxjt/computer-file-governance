@@ -3,10 +3,10 @@ import test from "node:test";
 import { describeError, humanizePathForReport, summarizeResult } from "../lib/user-report.mjs";
 
 test("error codes map to readable cause and next step", () => {
-  const error = describeError("CFG_E_STALE_INDEX");
+  const error = describeError("WSG_E_STALE_INDEX");
   assert.equal(error.title, "索引已过时");
   assert.match(error.next, /重建索引/);
-  assert.match(describeError("CFG_E_UNKNOWN_CODE").title, /未知错误/);
+  assert.match(describeError("WSG_E_UNKNOWN_CODE").title, /未知错误/);
 });
 
 test("result summary stays readable and preserves unknown-state caution", () => {

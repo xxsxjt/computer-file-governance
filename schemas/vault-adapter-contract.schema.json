@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/computer-file-governance/vault-adapter-contract-v1.json",
+  "$id": "https://example.invalid/workspace-governance/vault-adapter-contract-v1.json",
   "title": "Vault-backed Credential Adapter Contract",
   "$defs": {
     "opaqueRef": {
@@ -205,7 +205,7 @@
       "required": ["class", "code", "retryable", "messageCode"],
       "properties": {
         "class": { "$ref": "#/$defs/errorClass" },
-        "code": { "type": "string", "pattern": "^CFG_E_CRED_[A-Z0-9_]+$" },
+        "code": { "type": "string", "pattern": "^WSG_E_CRED_[A-Z0-9_]+$" },
         "retryable": { "type": "boolean" },
         "messageCode": { "type": "string", "pattern": "^message:[a-z0-9][a-z0-9._-]*$" },
         "retryAfterMs": { "type": "integer", "minimum": 0, "maximum": 600000 }

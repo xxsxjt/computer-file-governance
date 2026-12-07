@@ -4,7 +4,7 @@
 
 > 想把 MCP 接给自己的 AI 并让它用大白话教普通人操作？请结合 [小白上手与 AI 协作完整指南](quickstart.zh-CN.md) 一起看。
 
-本文说明 [`bin/cfg-mcp.mjs`](../bin/cfg-mcp.mjs) 提供的标准 stdio JSON-RPC 2.0 MCP 服务契约、外部配置注入方式与闭环写入保护机制。它是复用 [`lib/*`](../lib/mcp-server.mjs) 的薄协议适配层，不硬编码任何宿主机路径、私有仓库或特定知识库目录。
+本文说明 [`bin/wsg-mcp.mjs`](../bin/wsg-mcp.mjs) 提供的标准 stdio JSON-RPC 2.0 MCP 服务契约、外部配置注入方式与闭环写入保护机制。它是复用 [`lib/*`](../lib/mcp-server.mjs) 的薄协议适配层，不硬编码任何宿主机路径、私有仓库或特定知识库目录。
 
 ---
 
@@ -14,7 +14,7 @@
 Agent Client (stdio JSON-RPC 2.0)
    │
    ▼
-bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
+bin/wsg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
                            │
                            ├── 只读治理工具 ─▶ lib/secondary-index.mjs / duplicate-clusters.mjs /
                            │                  classification-suggestions.mjs / governance-validator.mjs /
@@ -32,19 +32,19 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 
 | 工具名 | 必填参数 | 可选参数 | 行为与边界 |
 |---|---|---|---|
-| `cfg_find` | `query` | `summaryPath`、`indexPath`、`root`、`kind`、`limit` | 复用可重建二级索引或线性扫描 JSONL/gzip 清单；当二级索引存在且新鲜时走索引，否则自动降级线性扫描并标记 `staleReasons` |
-| `cfg_duplicates` | — | `records`、`summaryPath`、`includeUnknown` | 聚合相同算法/摘要的 `REVIEW_ONLY` 候选簇，默认跳过 `hold` / `retired` / `secret`，不读取正文、不改写文件 |
-| `cfg_suggest` | `input` | `note` | 基于文件名、目录上下文与已有记录输出 dry-run `role` / `privacy` / `lifecycle` 建议，`appliesMutation` 恒为 `false` |
-| `cfg_validate` | `payload` | `kind`（`auto` / `index` / `inventory` / `transaction` / `handoff` / `credential`） | 按对应 JSON Schema 与语义规则校验载荷；`auto` 依据主键字段自动识别类型 |
-| `cfg_managed_lookup` | — | `targetPath`、`query`、`limit`、`maxBytesPerFile` | 严格限制在 `authorized_roots` 内且拒绝符号链接/联接点；传 `targetPath` 时读取单个受限文件或列目录，传 `query` 时按路径与文本行检索 |
-| `cfg_repo_preflight` | `repoPath` | `scope`（`tracked`/`staged`/`all`）、`profile`（`public`/`private`）、`maxFileKb`、`configPath`、`allowNonGitFallback` | 严格限制在 `authorized_roots` 内执行只读仓库安检：检查泄露/本机路径、隔离产物误跟踪、二进制与超限大文件以及 `.gitignore` 缺口 |
+| `wsg_find` | `query` | `summaryPath`、`indexPath`、`root`、`kind`、`limit` | 复用可重建二级索引或线性扫描 JSONL/gzip 清单；当二级索引存在且新鲜时走索引，否则自动降级线性扫描并标记 `staleReasons` |
+| `wsg_duplicates` | — | `records`、`summaryPath`、`includeUnknown` | 聚合相同算法/摘要的 `REVIEW_ONLY` 候选簇，默认跳过 `hold` / `retired` / `secret`，不读取正文、不改写文件 |
+| `wsg_suggest` | `input` | `note` | 基于文件名、目录上下文与已有记录输出 dry-run `role` / `privacy` / `lifecycle` 建议，`appliesMutation` 恒为 `false` |
+| `wsg_validate` | `payload` | `kind`（`auto` / `index` / `inventory` / `transaction` / `handoff` / `credential`） | 按对应 JSON Schema 与语义规则校验载荷；`auto` 依据主键字段自动识别类型 |
+| `wsg_managed_lookup` | — | `targetPath`、`query`、`limit`、`maxBytesPerFile` | 严格限制在 `authorized_roots` 内且拒绝符号链接/联接点；传 `targetPath` 时读取单个受限文件或列目录，传 `query` 时按路径与文本行检索 |
+| `wsg_repo_preflight` | `repoPath` | `scope`（`tracked`/`staged`/`all`）、`profile`（`public`/`private`）、`maxFileKb`、`configPath`、`allowNonGitFallback` | 严格限制在 `authorized_roots` 内执行只读仓库安检：检查泄露/本机路径、隔离产物误跟踪、二进制与超限大文件以及 `.gitignore` 缺口 |
 
 ### 2.2 受控写入网关（2 个）
 
 | 工具名 | 必填参数 | 可选参数 | 行为与边界 |
 |---|---|---|---|
-| `cfg_managed_write` | `targetPath`、`content` | `oldText`、`mode`（`replace` / `overwrite` / `create`）、`allowCreate`、`normalize_lf`、`lockTimeoutMs` | 在 `authorized_roots` 内执行单文件闭环原子写操作（见第 4 节），任一门禁失败均拒绝或自动回滚 |
-| `cfg_managed_write_batch` | `items` | `normalize_lf`、`lockTimeoutMs` | 多文件原子事务写入（用于新建文档同时更新索引等双向引用场景）：拒绝批内重复目标路径，按规范化绝对路径字典序统一加锁，全部预检与备份通过后再依次落盘，末尾只执行一次 `post_write_check_cmd`，失败则整批原子回滚（旧文件恢复原字节、新建文件清理删除）并释放全部锁 |
+| `wsg_managed_write` | `targetPath`、`content` | `oldText`、`mode`（`replace` / `overwrite` / `create`）、`allowCreate`、`normalize_lf`、`lockTimeoutMs` | 在 `authorized_roots` 内执行单文件闭环原子写操作（见第 4 节），任一门禁失败均拒绝或自动回滚 |
+| `wsg_managed_write_batch` | `items` | `normalize_lf`、`lockTimeoutMs` | 多文件原子事务写入（用于新建文档同时更新索引等双向引用场景）：拒绝批内重复目标路径，按规范化绝对路径字典序统一加锁，全部预检与备份通过后再依次落盘，末尾只执行一次 `post_write_check_cmd`，失败则整批原子回滚（旧文件恢复原字节、新建文件清理删除）并释放全部锁 |
 
 - `mode = "replace"`（传入 `oldText` 时的默认模式）：要求目标文件存在且 `oldText` 在文件内**唯一匹配一次**（0 次报 `old_text_not_found`，多次报 `old_text_ambiguous`）。
 - `mode = "overwrite"`：全量替换已存在文件（仅当 `allowCreate: true` 时允许新建）。
@@ -61,15 +61,15 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 
 | JSON 字段 | 环境变量 | CLI 参数 | 说明 |
 |---|---|---|---|
-| `authorized_roots` | `CFG_AUTHORIZED_ROOTS` | `--root <path>`（可重复） | 允许读写的授权根目录列表（`cfg_managed_lookup` / `cfg_managed_write` 强制包含校验） |
-| `lock_dir` | `CFG_LOCK_DIR` | `--lock-dir <path>` | 互斥锁文件目录（建议置于运行态目录，远离源码树） |
-| `backup_dir` | `CFG_BACKUP_DIR` | `--backup-dir <path>` | 改前原件副本与事务 `manifest.json` 存放目录 |
-| `inventory_summary` | `CFG_INVENTORY_SUMMARY` | `--summary <path>` | 默认本地清单摘要路径（供 `cfg_find` / `cfg_duplicates` 缺省复用） |
-| `secondary_index` | `CFG_SECONDARY_INDEX` | `--index <path>` | 默认二级索引路径 |
-| `post_write_check_cmd` | `CFG_POST_WRITE_CHECK_CMD` | `--post-check <cmd>` | 原子写入后触发的外部校验命令（非零退出触发自动回滚） |
-| `post_write_check_cwd` | `CFG_POST_WRITE_CHECK_CWD` | `--post-check-cwd <path>` | 校验命令工作目录（默认取目标所属授权根） |
+| `authorized_roots` | `WSG_AUTHORIZED_ROOTS` | `--root <path>`（可重复） | 允许读写的授权根目录列表（`wsg_managed_lookup` / `wsg_managed_write` 强制包含校验） |
+| `lock_dir` | `WSG_LOCK_DIR` | `--lock-dir <path>` | 互斥锁文件目录（建议置于运行态目录，远离源码树） |
+| `backup_dir` | `WSG_BACKUP_DIR` | `--backup-dir <path>` | 改前原件副本与事务 `manifest.json` 存放目录 |
+| `inventory_summary` | `WSG_INVENTORY_SUMMARY` | `--summary <path>` | 默认本地清单摘要路径（供 `wsg_find` / `wsg_duplicates` 缺省复用） |
+| `secondary_index` | `WSG_SECONDARY_INDEX` | `--index <path>` | 默认二级索引路径 |
+| `post_write_check_cmd` | `WSG_POST_WRITE_CHECK_CMD` | `--post-check <cmd>` | 原子写入后触发的外部校验命令（非零退出触发自动回滚） |
+| `post_write_check_cwd` | `WSG_POST_WRITE_CHECK_CWD` | `--post-check-cwd <path>` | 校验命令工作目录（默认取目标所属授权根） |
 | `post_write_check_timeout_ms` | — | — | 校验命令超时毫秒数（默认 `30000`） |
-| `leak_profile` | `CFG_LEAK_PROFILE` | `--leak-profile` | `strict`（默认，拦密钥 + 本机路径 + 私网/CGNAT IP）、`secrets_only`（仅拦密钥/凭据/个人号）、`off` |
+| `leak_profile` | `WSG_LEAK_PROFILE` | `--leak-profile` | `strict`（默认，拦密钥 + 本机路径 + 私网/CGNAT IP）、`secrets_only`（仅拦密钥/凭据/个人号）、`off` |
 | `require_lf` | — | — | 默认 `true`，写入前拦截 UTF-8 BOM、NUL 字节与 CRLF（`\r`） |
 
 ### 外部配置文件合成示例
@@ -79,8 +79,8 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
   "authorized_roots": [
     "/srv/governance/managed-docs"
   ],
-  "lock_dir": "/var/lib/cfg-mcp/locks",
-  "backup_dir": "/var/lib/cfg-mcp/backups",
+  "lock_dir": "/var/lib/wsg-mcp/locks",
+  "backup_dir": "/var/lib/wsg-mcp/backups",
   "leak_profile": "strict",
   "require_lf": true,
   "post_write_check_cmd": "node scripts/validate.mjs",
@@ -90,7 +90,7 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 
 ---
 
-## 4. `cfg_managed_write` 七步闭环保护机制
+## 4. `wsg_managed_write` 七步闭环保护机制
 
 1. **路径包含与链接链门禁**：使用 [`checkPathContainment`](../lib/governance-validator.mjs) 与 `hasLinkOnChain` 拒绝相对路径、`..` 越界、授权根外路径以及任何符号链接/挂载点。
 2. **互斥文件锁**：按目标规范化路径的 SHA-256 在 `lock_dir` 内以独占方式（`wx`）创建 `<hash>.lock`；若已存在未过期锁，直接返回 `lock_conflict`（或等待至 `lockTimeoutMs`）。
@@ -109,12 +109,12 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 ```json
 {
   "mcpServers": {
-    "cfg-governance": {
+    "wsg-governance": {
       "command": "node",
       "args": [
-        "/opt/computer-file-governance/bin/cfg-mcp.mjs",
+        "/opt/workspace-governance/bin/wsg-mcp.mjs",
         "--config",
-        "/etc/cfg-mcp/workspace.mcp.json"
+        "/etc/wsg-mcp/workspace.mcp.json"
       ]
     }
   }
@@ -124,7 +124,7 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 ### TOML 配置客户端（通用格式）
 
 ```toml
-[mcp_servers.cfg-governance]
+[mcp_servers.wsg-governance]
 command = "node"
-args = ["/opt/computer-file-governance/bin/cfg-mcp.mjs", "--config", "/etc/cfg-mcp/workspace.mcp.json"]
+args = ["/opt/workspace-governance/bin/wsg-mcp.mjs", "--config", "/etc/wsg-mcp/workspace.mcp.json"]
 ```

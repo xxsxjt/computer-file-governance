@@ -4,7 +4,7 @@ import { resolveUiConfig, startUiServer } from "../lib/ui-server.mjs";
 const args = process.argv.slice(2);
 if (args.includes("--help") || args.includes("-h")) {
   process.stderr.write(
-    "Usage: cfg-ui [--config <path>] [--port <n>] [--host 127.0.0.1] [--root <path> ...] [--evidence-root <path> ...] [--evidence-dir <path>] [--summary <path>] [--index <path>]\n",
+    "Usage: wsg-ui [--config <path>] [--port <n>] [--host 127.0.0.1] [--root <path> ...] [--evidence-root <path> ...] [--evidence-dir <path>] [--summary <path>] [--index <path>]\n",
   );
   process.exit(0);
 }
@@ -32,7 +32,7 @@ let closing = false;
 async function shutdown(signal) {
   if (closing) return;
   closing = true;
-  process.stderr.write(`cfg-ui shutting down (${signal})...\n`);
+  process.stderr.write(`wsg-ui shutting down (${signal})...\n`);
   try {
     await instance.close();
   } finally {

@@ -3,7 +3,7 @@ import path from "node:path";
 import { buildDuplicateClusters } from "../lib/duplicate-clusters.mjs";
 
 function usage(code = 2) {
-  process.stderr.write("Usage: cfg-duplicates <index-records.json> [--include-unknown] [--out <local.json>] [--json]\n");
+  process.stderr.write("Usage: wsg-duplicates <index-records.json> [--include-unknown] [--out <local.json>] [--json]\n");
   process.exit(code);
 }
 

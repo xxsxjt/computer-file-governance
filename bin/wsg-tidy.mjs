@@ -4,10 +4,10 @@ import path from "node:path";
 import { rollbackTransaction, runTransaction } from "../lib/governance-executor.mjs";
 
 const USAGE = [
-  "Usage: cfg-tidy plan <plan.json> --evidence-root <dir> [--out <result.json>]",
-  "       cfg-tidy apply <plan.json> --evidence-root <dir> --approval <approval.json> [--out <result.json>]",
-  "       cfg-tidy rollback <manifest.json> --root <dir> [--root <dir> ...] --evidence-root <dir> [--out <result.json>]",
-  "--evidence-root may repeat; when omitted, CFG_EVIDENCE_ROOT is used.",
+  "Usage: wsg-tidy plan <plan.json> --evidence-root <dir> [--out <result.json>]",
+  "       wsg-tidy apply <plan.json> --evidence-root <dir> --approval <approval.json> [--out <result.json>]",
+  "       wsg-tidy rollback <manifest.json> --root <dir> [--root <dir> ...] --evidence-root <dir> [--out <result.json>]",
+  "--evidence-root may repeat; when omitted, WSG_EVIDENCE_ROOT is used.",
   "approval.json: { method, approved_at, plan_sha256 [, approver_ref, evidence_ref] }; plan_sha256 comes from the plan output.",
 ].join("\n") + "\n";
 
@@ -37,7 +37,7 @@ for (let i = 0; i < args.length; i += 1) {
 if (opts.positional.length !== 1) usage();
 if (opts.approval && mode !== "apply") usage();
 if (opts.roots.length > 0 && mode !== "rollback") usage();
-if (opts.evidenceRoots.length === 0 && process.env.CFG_EVIDENCE_ROOT) opts.evidenceRoots.push(path.resolve(process.env.CFG_EVIDENCE_ROOT));
+if (opts.evidenceRoots.length === 0 && process.env.WSG_EVIDENCE_ROOT) opts.evidenceRoots.push(path.resolve(process.env.WSG_EVIDENCE_ROOT));
 
 try {
   let out;

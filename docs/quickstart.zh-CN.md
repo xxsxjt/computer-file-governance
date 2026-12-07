@@ -21,29 +21,29 @@
 
 | 你想做什么？ | 选哪个入口 | 需要连 AI 吗？ | 一句话说明 |
 | --- | --- | --- | --- |
-| 在浏览器里搜索文件、看重复项、预览搬运、点一下撤销 | **本地可视化控制台**（`bin/cfg-ui.mjs`） | **不需要（0 LLM）** | 最适合人类自己操作：图形界面、支持中英文切换、出错可一键撤回 |
-| 让 AI 帮你查文件、改文档/索引，但怕它改坏或删错 | **标准 MCP 工具服务**（`bin/cfg-mcp.mjs`）+ [`SKILL.md`](../SKILL.md) | **需要** | 给 AI 装上“读前限域、写前加锁与备份、校验不通过自动回滚”的安全护栏 |
-| 在终端里快速搜一下或写进脚本 | **命令行工具**（`cfg-find` / `cfg-suggest` / `cfg-duplicates` / `cfg-tidy`） | 可选 | 适合自动化任务或快速只读排查 |
+| 在浏览器里搜索文件、看重复项、预览搬运、点一下撤销 | **本地可视化控制台**（`bin/wsg-ui.mjs`） | **不需要（0 LLM）** | 最适合人类自己操作：图形界面、支持中英文切换、出错可一键撤回 |
+| 让 AI 帮你查文件、改文档/索引，但怕它改坏或删错 | **标准 MCP 工具服务**（`bin/wsg-mcp.mjs`）+ [`SKILL.md`](../SKILL.md) | **需要** | 给 AI 装上“读前限域、写前加锁与备份、校验不通过自动回滚”的安全护栏 |
+| 在终端里快速搜一下或写进脚本 | **命令行工具**（`wsg-find` / `wsg-suggest` / `wsg-duplicates` / `wsg-tidy`） | 可选 | 适合自动化任务或快速只读排查 |
 
 ---
 
-## 三、小白 3 分钟实操：用浏览器控制台（`cfg-ui`）
+## 三、小白 3 分钟实操：用浏览器控制台（`wsg-ui`）
 
 > 准备条件：电脑装有 Node.js 20+，并在本仓库目录下运行过一次 `npm install`。
 
 ### 第 1 步：想好 2 个文件夹
 1. **托管文件夹（`--root`）**：你想让它帮忙搜索/移动文件的目录，例如 `/srv/governance/managed-docs`。
-2. **回执备份文件夹（`--evidence-root` 与 `--evidence-dir`）**：专门用来存操作回执和原件备份的独立目录，例如 `/var/lib/cfg-evidence`。
+2. **回执备份文件夹（`--evidence-root` 与 `--evidence-dir`）**：专门用来存操作回执和原件备份的独立目录，例如 `/var/lib/wsg-evidence`。
 3. *(可选)* **清单摘要文件（`--summary`）**：如果你已经生成过本地快照 `inventory-summary.json`，带上它就能在界面里秒搜文件、查重复文件。
 
 ### 第 2 步：启动网页控制台
 在仓库目录下运行（请把示例路径替换成你自己的文件夹）：
 
 ```bash
-node bin/cfg-ui.mjs \
+node bin/wsg-ui.mjs \
   --root /srv/governance/managed-docs \
-  --evidence-root /var/lib/cfg-evidence \
-  --evidence-dir /var/lib/cfg-evidence/ui-runs
+  --evidence-root /var/lib/wsg-evidence \
+  --evidence-dir /var/lib/wsg-evidence/ui-runs
 ```
 
 终端会立刻打印一段包含一次性网址的 JSON，形如：
@@ -74,13 +74,13 @@ http://127.0.0.1:<端口>/#token=<64位令牌>
 
 ## 四、怎么把这套工具交给你的 AI 用？
 
-最推荐的做法是 **「规则（`SKILL.md`）+ 安全工具（`cfg-mcp`）」双管齐下**：
+最推荐的做法是 **「规则（`SKILL.md`）+ 安全工具（`wsg-mcp`）」双管齐下**：
 
 ### 方式 A：把本仓库作为规范教给 AI（Agent Skill 接入）
 **不要**把整个仓库复制黏贴进某个 AI 软件的私有配置文件夹。电脑上只保留**唯一一份**本仓库，直接对你的 AI 发送下面这句话：
 
 ```text
-请读取 /path/to/computer-file-governance/SKILL.md 全文，并严格按 docs/agent-onboarding.md 的流程为当前 Agent 登记全局指针。只保留指向单一源的路径指针，不要复制副本。
+请读取 /path/to/workspace-governance/SKILL.md 全文，并严格按 docs/agent-onboarding.md 的流程为当前 Agent 登记全局指针。只保留指向单一源的路径指针，不要复制副本。
 ```
 
 这样 AI 就学会了：
@@ -88,41 +88,41 @@ http://127.0.0.1:<端口>/#token=<64位令牌>
 - 所有搬运、改名必须先出 Dry-Run 预览单；
 - 以后仓库升级时，所有接入同一源的 AI 会自动用上新版规则。
 
-### 方式 B：通过 MCP 给 AI 配齐“带锁防呆读写工具”（`cfg-mcp`）
+### 方式 B：通过 MCP 给 AI 配齐“带锁防呆读写工具”（`wsg-mcp`）
 如果你用的是支持 MCP 的 AI 客户端（如 Codex、Claude Code、OpenCode、Gemini CLI、Antigravity、Pi 等），在仓库外放一份配置文件注入授权目录即可（详细说明见 [docs/mcp-server.md](mcp-server.md)）：
 
 1. 准备一份外部 JSON 配置 `workspace.mcp.json`：
    ```json
    {
      "authorized_roots": ["/srv/governance/managed-docs"],
-     "lock_dir": "/var/lib/cfg-mcp/locks",
-     "backup_dir": "/var/lib/cfg-mcp/backups",
+     "lock_dir": "/var/lib/wsg-mcp/locks",
+     "backup_dir": "/var/lib/wsg-mcp/backups",
      "leak_profile": "strict",
      "require_lf": true
    }
    ```
-2. 在你的 AI 客户端配置里挂上 `bin/cfg-mcp.mjs`：
+2. 在你的 AI 客户端配置里挂上 `bin/wsg-mcp.mjs`：
    - 通用 JSON 客户端：
      ```json
      {
        "mcpServers": {
-         "cfg-governance": {
+         "wsg-governance": {
            "command": "node",
-           "args": ["/opt/computer-file-governance/bin/cfg-mcp.mjs", "--config", "/etc/cfg-mcp/workspace.mcp.json"]
+           "args": ["/opt/workspace-governance/bin/wsg-mcp.mjs", "--config", "/etc/wsg-mcp/workspace.mcp.json"]
          }
        }
      }
      ```
    - TOML 配置客户端（如 Codex）：
      ```toml
-     [mcp_servers.cfg-governance]
+     [mcp_servers.wsg-governance]
      command = "node"
-     args = ["/opt/computer-file-governance/bin/cfg-mcp.mjs", "--config", "/etc/cfg-mcp/workspace.mcp.json"]
+     args = ["/opt/workspace-governance/bin/wsg-mcp.mjs", "--config", "/etc/wsg-mcp/workspace.mcp.json"]
      ```
 
 接入后，AI 就会拿到 **8 个工具**：
-- **6 个只读工具**：`cfg_find`（查清单）、`cfg_duplicates`（查重复）、`cfg_suggest`（分类建议）、`cfg_validate`（格式校验）、`cfg_managed_lookup`（授权目录安全查读）、`cfg_repo_preflight`（提交/推 GitHub 前仓库安全体检，详见 [仓库预检指南](repo-preflight.zh-CN.md)）。
-- **2 个闭环写入网关**：`cfg_managed_write`（单文件）和 `cfg_managed_write_batch`（多文件同锁批量写）。写入前按路径字典序加互斥锁、做泄密扫描和 LF 换行检查、备份原件并生成回执；如果配了后置检查命令（`post_write_check_cmd`）且失败，**自动整批回滚并解锁**。
+- **6 个只读工具**：`wsg_find`（查清单）、`wsg_duplicates`（查重复）、`wsg_suggest`（分类建议）、`wsg_validate`（格式校验）、`wsg_managed_lookup`（授权目录安全查读）、`wsg_repo_preflight`（提交/推 GitHub 前仓库安全体检，详见 [仓库预检指南](repo-preflight.zh-CN.md)）。
+- **2 个闭环写入网关**：`wsg_managed_write`（单文件）和 `wsg_managed_write_batch`（多文件同锁批量写）。写入前按路径字典序加互斥锁、做泄密扫描和 LF 换行检查、备份原件并生成回执；如果配了后置检查命令（`post_write_check_cmd`）且失败，**自动整批回滚并解锁**。
 
 ---
 
@@ -132,21 +132,21 @@ http://127.0.0.1:<端口>/#token=<64位令牌>
 
 1. **先说人话，再放参数或 JSON**：不要一上来直接甩 `manifestPath`、`plan_sha256`、`authorized_roots` 等术语，先翻译成「你允许管理的文件夹」「零改动预览单」「防篡改回执码」「一键撤回」。
 2. **按场景替用户挑最顺手的工具**：
-   - 用户想自己眼见为实、点几下鼠标准备搬文件或撤销 → 帮他拼好一行 `cfg-ui` 启动命令并说明 3 个标签页怎么点；
-   - 用户想让 AI 帮着查资料、维护索引文档 → 帮他把 `cfg-mcp` 接好，并用小沙盒测试一次读写闭环；
+   - 用户想自己眼见为实、点几下鼠标准备搬文件或撤销 → 帮他拼好一行 `wsg-ui` 启动命令并说明 3 个标签页怎么点；
+   - 用户想让 AI 帮着查资料、维护索引文档 → 帮他把 `wsg-mcp` 接好，并用小沙盒测试一次读写闭环；
 3. **每次操作完固定汇报 3 件事**：**(1) 现在到底改没改文件、(2) 具体涉及哪几个路径、(3) 要撤回该按哪个按钮或跑哪句命令**。
 4. **绝不教唆用户绕过安全拦截**：遇到 `hold` 保护、路径越界或目标冲突时，主动解释“它是在帮你挡住误删/覆盖风险”，而不是让用户去删锁或关检查。
 
 ### 小白可以直接复制发给 AI 的 3 句提问模板
-- *「帮我给 `<你的文件夹路径>` 配一个本地 `cfg-ui` 网页控制台启动命令，再用通俗的话教我怎么预览移动一个文件并点击撤回。」*
+- *「帮我给 `<你的文件夹路径>` 配一个本地 `wsg-ui` 网页控制台启动命令，再用通俗的话教我怎么预览移动一个文件并点击撤回。」*
 - *「用只读方式帮我查一下 `<你的文件夹路径>` 的索引和疑似重复文件，先用大白话告诉我结果，不要改动任何文件。」*
-- *「帮我把 `bin/cfg-mcp.mjs` 接到我当前这个 AI 客户端里，只授权 `<你的文件夹路径>` 这一个目录，要求有备份和自动回滚。」*
+- *「帮我把 `bin/wsg-mcp.mjs` 接到我当前这个 AI 客户端里，只授权 `<你的文件夹路径>` 这一个目录，要求有备份和自动回滚。」*
 
 ---
 
 ## 六、常见问题速查（小白 FAQ）
 
-- **为什么它报路径越界（`CFG_E_PATH_CONTAINMENT`）拒绝操作？**
+- **为什么它报路径越界（`WSG_E_PATH_CONTAINMENT`）拒绝操作？**
   你填写的文件路径不在启动时允许的 `--root` / `authorized_roots` 目录里，或者中间经过了软链接/快捷方式挂载点。请确认源文件和目标位置都落在授权目录内部。
 - **为什么检索时提示索引过时（`stale`）？**
   索引快照是以前某个时刻拍的“照片”，如果之后原清单文件变了，系统会自动降级并提醒你 `stale`。重新生成/刷新本地快照即可，不能把过期照片当成当前磁盘现状。

@@ -11,7 +11,7 @@ import { buildSecondaryIndex } from "../lib/secondary-index.mjs";
 import { startUiServer } from "../lib/ui-server.mjs";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
-const uiBin = path.join(repoRoot, "bin/cfg-ui.mjs");
+const uiBin = path.join(repoRoot, "bin/wsg-ui.mjs");
 
 function rawHttpRequest({ port, method = "GET", reqPath = "/", headers = {}, body = null }) {
   return new Promise((resolve, reject) => {
@@ -33,7 +33,7 @@ function rawHttpRequest({ port, method = "GET", reqPath = "/", headers = {}, bod
 }
 
 async function withUiSandbox(fn) {
-  const base = await mkdtemp(path.join(os.tmpdir(), "cfg-ui-test-"));
+  const base = await mkdtemp(path.join(os.tmpdir(), "wsg-ui-test-"));
   const root = path.join(base, "managed");
   const evidenceRoot = path.join(base, "evidence-root");
   const evidenceDir = path.join(evidenceRoot, "run-1");
@@ -171,7 +171,7 @@ test("startUiServer enforces strict 127.0.0.1 binding, strict CSP, and Host/Toke
         reqPath: "/api/suggest",
         headers: {
           Host: host,
-          "X-CFG-UI-Token": ui.token,
+          "X-WSG-UI-Token": ui.token,
           Origin: "http://evil.example",
           "Content-Type": "application/json",
         },
@@ -187,7 +187,7 @@ test("startUiServer enforces strict 127.0.0.1 binding, strict CSP, and Host/Toke
         reqPath: "/api/suggest",
         headers: {
           Host: host,
-          "X-CFG-UI-Token": ui.token,
+          "X-WSG-UI-Token": ui.token,
           Origin: `http://${host}`,
           "Content-Type": "text/plain",
         },
@@ -199,7 +199,7 @@ test("startUiServer enforces strict 127.0.0.1 binding, strict CSP, and Host/Toke
     }
   }));
 
-test("cfg-ui read-only endpoints and full plan -> mismatch reject -> apply -> rollback flow work without LLMs", () =>
+test("wsg-ui read-only endpoints and full plan -> mismatch reject -> apply -> rollback flow work without LLMs", () =>
   withUiSandbox(async ({ base, root, evidenceRoot, evidenceDir, docA, summaryPath, indexPath, sharedText }) => {
     const ui = await startUiServer({
       host: "127.0.0.1",
@@ -212,7 +212,7 @@ test("cfg-ui read-only endpoints and full plan -> mismatch reject -> apply -> ro
     });
     const host = `127.0.0.1:${ui.port}`;
     const origin = `http://${host}`;
-    const authHeaders = { Host: host, "X-CFG-UI-Token": ui.token };
+    const authHeaders = { Host: host, "X-WSG-UI-Token": ui.token };
 
     try {
       // 1. Read-only GET endpoints
@@ -353,7 +353,7 @@ test("cfg-ui read-only endpoints and full plan -> mismatch reject -> apply -> ro
     }
   }));
 
-test("bin/cfg-ui.mjs CLI starts on 127.0.0.1 and shuts down cleanly", () =>
+test("bin/wsg-ui.mjs CLI starts on 127.0.0.1 and shuts down cleanly", () =>
   withUiSandbox(async ({ root, evidenceRoot, evidenceDir }) => {
     const child = spawn(
       process.execPath,
@@ -364,7 +364,7 @@ test("bin/cfg-ui.mjs CLI starts on 127.0.0.1 and shuts down cleanly", () =>
     const startup = await new Promise((resolve, reject) => {
       let buf = "";
       let errBuf = "";
-      const timer = setTimeout(() => reject(new Error(`cfg-ui startup timeout; stderr=${errBuf}`)), 5000);
+      const timer = setTimeout(() => reject(new Error(`wsg-ui startup timeout; stderr=${errBuf}`)), 5000);
       child.stderr.on("data", (d) => { errBuf += d.toString(); });
       child.stdout.on("data", (d) => {
         buf += d.toString();
@@ -386,7 +386,7 @@ test("bin/cfg-ui.mjs CLI starts on 127.0.0.1 and shuts down cleanly", () =>
       const res = await rawHttpRequest({
         port: startup.port,
         reqPath: "/api/status",
-        headers: { Host: `127.0.0.1:${startup.port}`, "X-CFG-UI-Token": token },
+        headers: { Host: `127.0.0.1:${startup.port}`, "X-WSG-UI-Token": token },
       });
       assert.equal(res.statusCode, 200);
       assert.equal(JSON.parse(res.body).ok, true);

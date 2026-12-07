@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/computer-file-governance/index-record-v1.json",
-  "title": "Computer File Governance Index Record",
+  "$id": "https://example.invalid/workspace-governance/index-record-v1.json",
+  "title": "Workspace Governance Index Record",
   "$defs": {
     "localReference": {
       "type": "string",

@@ -10,14 +10,14 @@ import { runRepoPreflight } from "../lib/repo-preflight.mjs";
 
 const execFileAsync = promisify(execFile);
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
-const validateBin = path.join(repoRoot, "bin/cfg-validate.mjs");
+const validateBin = path.join(repoRoot, "bin/wsg-validate.mjs");
 
 async function git(args, cwd) {
   return execFileAsync("git", args, { cwd, encoding: "utf8" });
 }
 
 async function withTempGitRepo(fn) {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "cfg-preflight-test-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "wsg-preflight-test-"));
   await git(["-c", "init.defaultBranch=main", "init", "--quiet"], dir);
   await git(["config", "user.name", "CFG Test"], dir);
   await git(["config", "user.email", "test@example.com"], dir);
@@ -52,7 +52,7 @@ test("clean repo with properly .gitignore-excluded private/ and .env passes with
     assert.equal(res.warnings.length, 0);
   }));
 
-test("cfg-validate --repo catches tracked isolated artifacts, binaries, oversized files, paths, and leaks cleanly", () =>
+test("wsg-validate --repo catches tracked isolated artifacts, binaries, oversized files, paths, and leaks cleanly", () =>
   withTempGitRepo(async (dir) => {
     await writeFile(path.join(dir, ".gitignore"), "node_modules/\n", "utf8");
     await mkdir(path.join(dir, "temporary"), { recursive: true });
@@ -140,7 +140,7 @@ test("private profile allows machine paths while still blocking credential mater
   }));
 
 test("policy config supports ignore_paths and allow_extensions, and non-git falls back explicitly with scope=all", async () => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "cfg-preflight-nongit-"));
+  const dir = await mkdtemp(path.join(os.tmpdir(), "wsg-preflight-nongit-"));
   try {
     await writeFile(path.join(dir, "logo.jar"), "demo", "utf8");
     await mkdir(path.join(dir, "assets"), { recursive: true });
@@ -160,6 +160,15 @@ test("policy config supports ignore_paths and allow_extensions, and non-git fall
     assert.equal(allowed.ok, true);
     assert.equal(allowed.exemptedCount, 1);
     assert.equal(allowed.warnings[0].rule, "gitignore_missing_file");
+
+    await writeFile(
+      path.join(dir, ".wsg-preflight.json"),
+      JSON.stringify({ ignore_paths: ["assets/**"], allow_extensions: [".jar"] }, null, 2),
+      "utf8",
+    );
+    const autoLoaded = await runRepoPreflight(dir, { scope: "all" });
+    assert.equal(autoLoaded.ok, true);
+    assert.equal(autoLoaded.exemptedCount, 1);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

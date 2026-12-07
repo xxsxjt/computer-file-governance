@@ -13,7 +13,7 @@ The user's repository clone is the **sole canonical source**. Agent-private conf
 1. **Scope strictly to the current Agent.** Register persistence only for the Agent that received the request (or a verified shared entry that this Agent truly reads). Do not touch other Agents unless the user asks.
 2. **Use the designated canonical path.** [`SKILL.md`](../SKILL.md) at repository root is the primary entry. Never copy/vendor the Skill or docs into an Agent-private skills/plugins/prompts folder.
 3. **Read completely.** Read full [`SKILL.md`](../SKILL.md) and its linked guides (including [Beginner & AI Collaboration Quickstart](quickstart.md) so you know how to coach human users).
-4. **Register only a pointer.** Add the canonical `SKILL.md` path in auto-loaded global instructions, plus optional MCP config (`bin/cfg-mcp.mjs`) if the user wants live bounded file tools.
+4. **Register only a pointer.** Add the canonical `SKILL.md` path in auto-loaded global instructions, plus optional MCP config (`bin/wsg-mcp.mjs`) if the user wants live bounded file tools.
 5. **Verify reload.** Test via official debug/reload or state honestly when a user restart is required before claiming persistence.
 6. **Keep updates single-source.** Future rule updates modify only the canonical repository; pointers stay unchanged.
 

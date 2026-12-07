@@ -13,7 +13,7 @@ function isWithin(parent, candidate) {
 }
 
 test("synthetic host separates temporary, evidence, deliverables, and private manifest/index from Git", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "cfg-workspace-host-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "wsg-workspace-host-"));
   try {
     await writeFile(path.join(root, ".gitignore"), await readFile(gitignoreExample, "utf8"));
     const files = [

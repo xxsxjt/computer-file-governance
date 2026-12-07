@@ -2,6 +2,15 @@
 
 All notable changes to the public framework are recorded here. Local inventories, session content, transaction evidence, credentials, and machine paths are never recorded here.
 
+## Unreleased
+
+- **Breaking rename (`workspace-governance` / `wsg-*`)**: Renamed the public repository and npm package from `computer-file-governance` to `workspace-governance` to reflect its universal scope across project code/artifact isolation, GitHub pre-push safety, AI MCP guardrails, and reversible file operations.
+  - CLI entrypoints & binaries renamed cleanly with zero legacy `cfg-*` shims: `wsg-find`, `wsg-duplicates`, `wsg-suggest`, `wsg-validate`, `wsg-tidy`, `wsg-mcp`, and `wsg-ui` (`bin/wsg-*.mjs`).
+  - MCP server renamed to `workspace-governance-mcp`; all 8 tools renamed to `wsg_find`, `wsg_duplicates`, `wsg_suggest`, `wsg_validate`, `wsg_managed_lookup`, `wsg_managed_write`, `wsg_managed_write_batch`, and `wsg_repo_preflight`.
+  - Protocol headers, error codes, env vars, schema `$id`s, and default preflight policy renamed cleanly: `X-WSG-UI-Token`, `WSG_E_*`, `WSG_*`, `https://example.invalid/workspace-governance/*-v1.json`, `SKILL.md` (`name: workspace-governance`), and auto-discovered `.wsg-preflight.json`.
+  - Overhauled `README.md` and `README.zh-CN.md` into a symmetric, quickstart-first layout.
+- Added cross-repository Git pre-push safety check (`lib/repo-preflight.mjs`, `wsg-validate --repo`, and MCP tool `wsg_repo_preflight`) covering Git boundary awareness (`tracked` / `staged` / `all`), strict/private leak scanning, artifact isolation & binary/oversize gates, and non-blocking `.gitignore` gap warnings.
+
 ## 0.6.0
 
 - Added zero-AI local human GUI (`bin/cfg-ui.mjs`, `lib/ui-server.mjs`, `lib/ui-assets.mjs`, `docs/human-gui.md`, `docs/human-gui.en.md`) bound strictly to `127.0.0.1` with strict CSP (`script-src 'self'`, `frame-ancestors 'none'`, no `unsafe-inline`), fragment `#token=...` session authentication (`X-CFG-UI-Token` + `Host` + `Origin` checks on `/api/*`), live **English / 简体中文** toggle (forwarding `lang` to `summarizeResult()`), clean wrapping for 64-char digests/paths, and three core views: unified index browser, duplicate/classification review, and bounded `cfg-tidy` plan/apply (`plan_sha256` + `ui_confirmation`) + one-click rollback.

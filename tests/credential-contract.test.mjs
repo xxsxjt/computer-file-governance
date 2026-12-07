@@ -168,7 +168,7 @@ test("outcome-unknown response preserves conservative side-effect semantics", ()
   response.sideEffectState = "possibly_completed";
   response.error = {
     class: "outcome_unknown",
-    code: "CFG_E_CRED_OUTCOME_UNKNOWN",
+    code: "WSG_E_CRED_OUTCOME_UNKNOWN",
     retryable: false,
     messageCode: "message:outcome-unknown",
   };
@@ -185,7 +185,7 @@ test("response error class and stable code remain aligned", () => {
   response.sideEffectState = "not_confirmed";
   response.error = {
     class: "timeout",
-    code: "CFG_E_CRED_INTERNAL",
+    code: "WSG_E_CRED_INTERNAL",
     retryable: true,
     messageCode: "message:timeout",
   };
@@ -193,7 +193,7 @@ test("response error class and stable code remain aligned", () => {
   assert.equal(result.valid, false);
   assert.ok(result.errors.some((error) => error.keyword === "errorCodeMapping"));
 
-  response.error.code = "CFG_E_CRED_TIMEOUT";
+  response.error.code = "WSG_E_CRED_TIMEOUT";
   assert.equal(validateVaultContract(response).valid, true);
 });
 
@@ -226,8 +226,8 @@ test("lifecycle rejects reversed review time and revoked operation allowlists", 
 });
 
 test("credential error classes map to stable user-facing codes", () => {
-  assert.equal(credentialErrorCode("timeout"), "CFG_E_CRED_TIMEOUT");
-  assert.equal(credentialErrorCode("not-a-real-class"), "CFG_E_CRED_INTERNAL");
+  assert.equal(credentialErrorCode("timeout"), "WSG_E_CRED_TIMEOUT");
+  assert.equal(credentialErrorCode("not-a-real-class"), "WSG_E_CRED_INTERNAL");
   assert.ok(Object.keys(CREDENTIAL_ERROR_CODES).length >= 15);
   for (const code of new Set(Object.values(CREDENTIAL_ERROR_CODES))) {
     assert.notEqual(describeError(code).title, "未知错误");

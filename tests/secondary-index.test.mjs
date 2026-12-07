@@ -43,7 +43,7 @@ function makeFixture() {
 
 test("secondary index searches without linear manifest scan and detects staleness", async () => {
   const fixture = makeFixture();
-  const dir = await mkdtemp(path.join(tmpdir(), "cfg-secondary-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "wsg-secondary-"));
   try {
     const manifestPath = path.join(dir, "synthetic.jsonl.gz");
     const summaryPath = path.join(dir, "summary.json");
@@ -82,7 +82,7 @@ test("secondary index searches without linear manifest scan and detects stalenes
     });
     await writeFile(indexPath, JSON.stringify(cliIndex));
     const { stdout } = await execFileAsync(process.execPath, [
-      path.join(repoRoot, "bin", "cfg-find.mjs"),
+      path.join(repoRoot, "bin", "wsg-find.mjs"),
       "alpha",
       "--summary", summaryPath,
       "--index", indexPath,
@@ -106,14 +106,14 @@ test("secondary index searches without linear manifest scan and detects stalenes
     assert.ok(stale.reasons.includes("digest_mismatch"));
 
     const saved = await readFile(indexPath, "utf8");
-    assert.ok(saved.includes("cfg-secondary-index"));
+    assert.ok(saved.includes("wsg-secondary-index"));
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
 });
 
 test("secondary index reads plain JSONL according to the declared format", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "cfg-secondary-jsonl-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "wsg-secondary-jsonl-"));
   try {
     const manifestPath = path.join(dir, "synthetic.jsonl");
     const rows = [

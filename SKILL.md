@@ -1,5 +1,5 @@
 ---
-name: computer-file-governance
+name: workspace-governance
 description: Apply when establishing or using a whole-machine file governance, shared-information, and unified-index framework: finding files through an authorized index, classifying ownership and lifecycle, keeping Agent workspaces and artifacts in defined locations, reviewing or planning bounded changes, or calling authorized services through a vault-backed adapter without exposing plaintext credentials. It governs the whole machine at the rules and index level, not as an unconditional background auto-organizer.
 license: AGPL-3.0-only
 compatibility: Works with Agent Skills-compatible systems; platform-specific operations require a matching profile and an authorized filesystem or remote-management tool.
@@ -7,7 +7,7 @@ metadata:
   version: "0.6.0"
 ---
 
-# Computer File Governance
+# Workspace Governance
 
 [English](SKILL.md) | [简体中文](SKILL.zh-CN.md) | [Beginner & AI Quickstart](docs/quickstart.md)
 
@@ -39,7 +39,7 @@ When the task is lookup, handoff, or production rather than file relocation:
 3. Label each created file as temporary, intermediate, deliverable, evidence, rollback, cache, private_index, or manifest, then record its owner, role, privacy, lifecycle, and retention condition.
 4. Keep intermediate files out of deliverables, keep evidence out of source trees, keep rollback material out of public Git, and keep private indexes/manifests in the host's restricted location.
 5. On handoff, report workspace, artifact category, status, evidence reference, unresolved holds, and next step. Done requires the deliverable location and verification evidence to be findable.
-6. Before committing or pushing any repository, run `cfg-validate --repo <path>` (or MCP tool `cfg_repo_preflight` when configured) following [the repository preflight guide](docs/repo-preflight.md).
+6. Before committing or pushing any repository, run `wsg-validate --repo <path>` (or MCP tool `wsg_repo_preflight` when configured) following [the repository preflight guide](docs/repo-preflight.md).
 
 File changes are a separate optional path. Use the bounded transaction workflow only when the current task authorizes a concrete change; indexing, workspace placement, and artifact reporting do not imply permission to move or delete files.
 
@@ -51,6 +51,7 @@ File changes are a separate optional path. Use the bounded transaction workflow 
 - Keep secret values out of model context, public indexes, logs, examples, and manifests. Use opaque local references where possible.
 - A user-authorized Agent may use a local vault-backed credential adapter regardless of model-provider channel. This is provider-side confidentiality, not an agent-trust gate: keep the credential out of provider-visible prompts, tool arguments/results, files, and logs; let the local adapter use it for the intended target request. Do not ask the Agent to resolve or print the credential.
 - Tool requests and returned data remain visible to the model provider. Hide the credential value, not the fact or content of the operation; apply the relevant privacy classification to all other data.
+- When modifying or extending any upstream project or third-party service, prefer an external companion/satellite or plugin architecture outside the upstream source tree; if in-tree changes are unavoidable, isolate them cleanly (minimal adapters or dedicated patches) so future upstream updates remain easy to merge and re-verify.
 - A vault-backed adapter is a host capability, not created by this document. It should accept only non-secret request parameters and an opaque credential reference, enforce a target and operation allowlist, redact credential material from results and logs, return stable non-secret error/status data, and leave rotation/revocation and audit ownership explicit. If no verified adapter is configured, report the capability as specified but not deployed.
 - A schema-valid index or transaction manifest is data-shape validation, not proof of path containment, link/mount safety, collision-free targets, authorization, or successful rollback; runtime adapters must verify those against the actual filesystem.
 - If the operating system or external service itself requires an authorization step that cannot be represented by the current text instruction, stop at that boundary; do not replace it with a lower-level method to bypass the platform requirement. Tool-generated duplicate confirmation dialogs are not an independent authorization rule.
@@ -61,8 +62,8 @@ When helping an everyday user set up or operate these tools, follow [the Beginne
 
 1. **Match the user's language and translate jargon first.** Explain `authorized_roots` as "the folder allowlist you approved", `dry-run` / `plan_sha256` as "a zero-change preview receipt before anything moves", `hold` as "protected / do not touch", `REVIEW_ONLY` as "human review only (never auto-deletes)", and `Rollback` as "one-click undo".
 2. **Pick the lowest-friction entry point for the user's goal.**
-   - Human wants visual browsing, duplicate review, or click-to-approve & undo with zero AI guessing -> give an exact copy-paste `bin/cfg-ui.mjs` command for their folders and summarize the 3 tabs in 3 plain steps.
-   - Human wants the AI to search and edit governed docs safely -> help write a minimal external `cfg-mcp` config (never hardcode user paths inside the repo) following [the generic stdio MCP guide](docs/mcp-server.en.md).
+   - Human wants visual browsing, duplicate review, or click-to-approve & undo with zero AI guessing -> give an exact copy-paste `bin/wsg-ui.mjs` command for their folders and summarize the 3 tabs in 3 plain steps.
+   - Human wants the AI to search and edit governed docs safely -> help write a minimal external `wsg-mcp` config (never hardcode user paths inside the repo) following [the generic stdio MCP guide](docs/mcp-server.en.md).
 3. **Never dump raw JSON without a 3-point plain summary.** Lead every action report with: (a) whether files changed yet, (b) exact paths affected, and (c) the exact Rollback button or command to undo.
 4. **Never train users to bypass safety stops.** Explain why `hold`, `destination_exists_conflict`, `stale` index, or containment rejections protected their data instead of suggesting removing guards.
 

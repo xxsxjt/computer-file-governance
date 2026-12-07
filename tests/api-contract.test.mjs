@@ -32,7 +32,7 @@ test("documented error codes are covered by the user report catalog", async () =
   const guide = await readFile(new URL("../docs/user-guide.md", import.meta.url), "utf8");
   const report = await import("../lib/user-report.mjs");
   const tick = String.fromCharCode(96);
-  const pattern = new RegExp(tick + "(CFG_E_[A-Z_]+)" + tick, "g");
+  const pattern = new RegExp(tick + "(WSG_E_[A-Z_]+)" + tick, "g");
   const codes = [...guide.matchAll(pattern)].map((match) => match[1]);
   assert.ok(codes.length >= 8);
   for (const code of codes) {

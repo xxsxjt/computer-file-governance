@@ -41,7 +41,7 @@ async function linearQuery(manifestPath, needle) {
 }
 
 const opts = parseArgs(process.argv.slice(2));
-const dir = await mkdtemp(path.join(tmpdir(), "cfg-bench-"));
+const dir = await mkdtemp(path.join(tmpdir(), "wsg-bench-"));
 try {
   const rows = [];
   for (let i = 0; i < opts.rows; i += 1) {

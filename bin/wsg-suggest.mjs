@@ -3,7 +3,7 @@ import path from "node:path";
 import { suggestClassification } from "../lib/classification-suggestions.mjs";
 
 function usage(code = 2) {
-  process.stderr.write("Usage: cfg-suggest <candidates.json> [--out <local.json>] [--json]\n");
+  process.stderr.write("Usage: wsg-suggest <candidates.json> [--out <local.json>] [--json]\n");
   process.exit(code);
 }
 

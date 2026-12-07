@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/computer-file-governance/task-handoff-v1.json",
-  "title": "Computer File Governance Task Handoff",
+  "$id": "https://example.invalid/workspace-governance/task-handoff-v1.json",
+  "title": "Workspace Governance Task Handoff",
   "description": "A path-free, minimally redacted record of task scope, artifact placement, relationships, retention, evidence, and unresolved holds.",
   "$defs": {
     "opaqueRef": {

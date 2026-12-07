@@ -61,9 +61,9 @@
 - 私有本地索引与 manifest 的持久化路径；日志和错误信息脱敏。
 - 宿主隐私与状态映射：当宿主采用 `PUBLIC` / `PRIVATE_RESTRICTED` 二元隐私边界时，遵循 [治理模型](../docs/governance-model.md) 中的保守映射规则。
 
-本仓库在 [`lib/governance-validator.mjs`](../lib/governance-validator.mjs) 与 [`bin/cfg-validate.mjs`](../bin/cfg-validate.mjs) 中提供了零副作用的参考校验实现，涵盖索引/事务 Schema 校验、授权根目录包含检查、`lstat` 符号链接/重解析点检测、目标冲突失败关闭预检以及 SHA-256/SHA-512 指纹核对。
+本仓库在 [`lib/governance-validator.mjs`](../lib/governance-validator.mjs) 与 [`bin/wsg-validate.mjs`](../bin/wsg-validate.mjs) 中提供了零副作用的参考校验实现，涵盖索引/事务 Schema 校验、授权根目录包含检查、`lstat` 符号链接/重解析点检测、目标冲突失败关闭预检以及 SHA-256/SHA-512 指纹核对。
 
-[`bin/cfg-find.mjs`](../bin/cfg-find.mjs) 提供本地元数据清单检索；[`lib/governance-executor.mjs`](../lib/governance-executor.mjs) 与 [`bin/cfg-tidy.mjs`](../bin/cfg-tidy.mjs) 提供可选的 `plan` / `apply` / `rollback` 三态事务参考执行器。执行器仍要求调用方给出授权根目录与本机证据目录，且只在 `apply` 时产生变更；索引查询、工作区落点和产物交接不以 `apply` 为完成条件。
+[`bin/wsg-find.mjs`](../bin/wsg-find.mjs) 提供本地元数据清单检索；[`lib/governance-executor.mjs`](../lib/governance-executor.mjs) 与 [`bin/wsg-tidy.mjs`](../bin/wsg-tidy.mjs) 提供可选的 `plan` / `apply` / `rollback` 三态事务参考执行器。执行器仍要求调用方给出授权根目录与本机证据目录，且只在 `apply` 时产生变更；索引查询、工作区落点和产物交接不以 `apply` 为完成条件。
 
 公开 adapter 实现不得包含真实机器路径、用户身份、远程主机、授权令牌或实际文件清单。
 
@@ -71,5 +71,5 @@ Vault-backed adapter 的公共互操作入口是 vault-adapter-v1 Schema 与 lib
 
 适配器必须先完成版本、opaque 引用、service/target/operation allowlist、参数允许字段和审计要求校验，再解析凭据。响应、异常、stdout/stderr、追踪和崩溃诊断都属于脱敏边界；无法安全筛选或无法确认副作用时 fail closed，并返回稳定错误类别或 outcome_unknown。审计链只能消费经过安全投影的最小事件，不能直接接收任意请求/响应对象。
 
-只读与可逆的搜索/同步/版本控制共存示例见 [adapters/examples/README.md](examples/README.md)。第三方工具输出只作为 evidence，不覆盖统一规范源；任何变更都必须由任务授权的变更 adapter 产生并保留 manifest，不能把 `cfg-tidy apply` 当作唯一执行路径。
+只读与可逆的搜索/同步/版本控制共存示例见 [adapters/examples/README.md](examples/README.md)。第三方工具输出只作为 evidence，不覆盖统一规范源；任何变更都必须由任务授权的变更 adapter 产生并保留 manifest，不能把 `wsg-tidy apply` 当作唯一执行路径。
 - 查询默认采用 `normalized_path_substring_v1`：对相对路径做 NFKC、大小写折叠和斜杠规范化后进行字面子串匹配；二级索引只能缩小候选，不能改变结果语义。
