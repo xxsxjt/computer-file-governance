@@ -4,7 +4,7 @@ description: Apply when establishing or using a whole-machine file governance, s
 license: AGPL-3.0-only
 compatibility: Works with Agent Skills-compatible systems; platform-specific operations require a matching profile and an authorized filesystem or remote-management tool.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Computer File Governance
@@ -54,4 +54,4 @@ File changes are a separate optional path. Use the bounded transaction workflow 
 
 ## References
 
-Read [the maturity criteria](docs/maturity-criteria.md), [the stepwise implementation plan](docs/implementation-plan.md), and [the governance model](docs/governance-model.md) first, then the relevant platform profile: [Windows](profiles/windows.md), [Linux server](profiles/linux-server.md), or [Downloads](scenarios/downloads.md). When using local credentials, follow [non-plaintext credential use](docs/credential-use.md). The [schemas](schemas/) describe portable record shapes, not a requirement to upload local records. Schema $id values are versioned; incompatible changes require a new identifier and a migration note.
+Read [the maturity criteria](docs/maturity-criteria.md), [the stepwise implementation plan](docs/implementation-plan.md), [the governance model](docs/governance-model.md), and [the generic stdio MCP server guide](docs/mcp-server.md) first, then the relevant platform profile: [Windows](profiles/windows.md), [Linux server](profiles/linux-server.md), or [Downloads](scenarios/downloads.md). When using local credentials, follow [non-plaintext credential use](docs/credential-use.md). The [schemas](schemas/) describe portable record shapes, not a requirement to upload local records. Schema $id values are versioned; incompatible changes require a new identifier and a migration note.
