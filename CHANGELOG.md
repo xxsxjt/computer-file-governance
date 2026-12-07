@@ -2,6 +2,11 @@
 
 All notable changes to the public framework are recorded here. Local inventories, session content, transaction evidence, credentials, and machine paths are never recorded here.
 
+## Unreleased
+
+- Added `managedWriteBatch` (`lib/managed-write.mjs`) and MCP tool `cfg_managed_write_batch` (`lib/mcp-server.mjs`) for multi-file atomic transactions with duplicate-target rejection, lexicographical sorted lock acquisition, full preflight/backup staging before disk writes, single `post_write_check_cmd` verification, and whole-batch atomic rollback (restoring modified files from SHA-256 backups and removing newly created files).
+- Added optional `normalize_lf` / `normalizeLf` flag (default `false`) to `managedWrite`, `managedWriteBatch`, `cfg_managed_write`, and `cfg_managed_write_batch` so legacy CRLF files can be normalized cleanly to LF during `replace` without triggering `crlf_forbidden`.
+
 ## 0.5.0
 
 - Added generic stdio MCP server (`bin/cfg-mcp.mjs`, `lib/mcp-server.mjs`), managed write/lookup core (`lib/managed-write.mjs`), and `docs/mcp-server.md` with caller-injected `authorized_roots`, lock/backup directories, and optional `post_write_check_cmd`; exposes `cfg_find`, `cfg_duplicates`, `cfg_suggest`, `cfg_validate`, `cfg_managed_lookup`, and closed-loop `cfg_managed_write` (containment/link check, exclusive file lock, leak/BOM/LF preflight, SHA-256 backup manifest, atomic replace, and automatic rollback on post-write check failure).

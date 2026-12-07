@@ -22,7 +22,7 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 
 ---
 
-## 2. 暴露的 v1 工具契约（共 6 个）
+## 2. 暴露的 MCP 工具契约（共 7 个）
 
 ### 2.1 只读工具（5 个）
 
@@ -34,15 +34,17 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 | `cfg_validate` | `payload` | `kind`（`auto` / `index` / `inventory` / `transaction` / `handoff` / `credential`） | 按对应 JSON Schema 与语义规则校验载荷；`auto` 依据主键字段自动识别类型 |
 | `cfg_managed_lookup` | — | `targetPath`、`query`、`limit`、`maxBytesPerFile` | 严格限制在 `authorized_roots` 内且拒绝符号链接/联接点；传 `targetPath` 时读取单个受限文件或列目录，传 `query` 时按路径与文本行检索 |
 
-### 2.2 受控写入网关（1 个）
+### 2.2 受控写入网关（2 个）
 
 | 工具名 | 必填参数 | 可选参数 | 行为与边界 |
 |---|---|---|---|
-| `cfg_managed_write` | `targetPath`、`content` | `oldText`、`mode`（`replace` / `overwrite` / `create`）、`allowCreate`、`lockTimeoutMs` | 在 `authorized_roots` 内执行闭环原子写操作（见第 4 节），任一门禁失败均拒绝或自动回滚 |
+| `cfg_managed_write` | `targetPath`、`content` | `oldText`、`mode`（`replace` / `overwrite` / `create`）、`allowCreate`、`normalize_lf`、`lockTimeoutMs` | 在 `authorized_roots` 内执行单文件闭环原子写操作（见第 4 节），任一门禁失败均拒绝或自动回滚 |
+| `cfg_managed_write_batch` | `items` | `normalize_lf`、`lockTimeoutMs` | 多文件原子事务写入（用于新建文档同时更新索引等双向引用场景）：拒绝批内重复目标路径，按规范化绝对路径字典序统一加锁，全部预检与备份通过后再依次落盘，末尾只执行一次 `post_write_check_cmd`，失败则整批原子回滚（旧文件恢复原字节、新建文件清理删除）并释放全部锁 |
 
 - `mode = "replace"`（传入 `oldText` 时的默认模式）：要求目标文件存在且 `oldText` 在文件内**唯一匹配一次**（0 次报 `old_text_not_found`，多次报 `old_text_ambiguous`）。
 - `mode = "overwrite"`：全量替换已存在文件（仅当 `allowCreate: true` 时允许新建）。
 - `mode = "create"`：仅当目标不存在时创建（已存在则返 `hold` / `destination_exists_conflict`）。
+- `normalize_lf`（默认 `false`）：设为 `true` 时，在 `replace` / `overwrite` / `create` 预检前自动将历史 CRLF（`\r\n`）转为 LF（`\n`），解决历史 CRLF 文件局部替换时触发 `crlf_forbidden` 的问题。
 
 ---
 

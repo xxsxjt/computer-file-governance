@@ -7,7 +7,7 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { managedLookup, managedWrite } from "../lib/managed-write.mjs";
+import { managedLookup, managedWrite, managedWriteBatch } from "../lib/managed-write.mjs";
 
 const repoRoot = fileURLToPath(new URL("../", import.meta.url));
 const mcpBin = path.join(repoRoot, "bin/cfg-mcp.mjs");
@@ -307,6 +307,7 @@ test("cfg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
         "cfg_find",
         "cfg_managed_lookup",
         "cfg_managed_write",
+        "cfg_managed_write_batch",
         "cfg_suggest",
         "cfg_validate",
       ]);
@@ -338,8 +339,156 @@ test("cfg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
       const directRead = await managedLookup({ authorizedRoots: [root], targetPath: doc });
       assert.equal(directRead.ok, true);
       assert.equal(directRead.content, "# Guide\nphase: active\n");
+
+      const batchDoc = path.join(root, "extra.md");
+      const batchRes = await rpc("tools/call", {
+        name: "cfg_managed_write_batch",
+        arguments: {
+          items: [
+            { targetPath: batchDoc, mode: "create", content: "# Extra\n" },
+            { targetPath: doc, oldText: "phase: active", content: "phase: batch_verified" },
+          ],
+        },
+      });
+      assert.equal(batchRes.result.isError, false);
+      assert.equal(batchRes.result.structuredContent.status, "verified");
+      assert.equal(batchRes.result.structuredContent.count, 2);
+      assert.equal(await readFile(batchDoc, "utf8"), "# Extra\n");
+      assert.equal(await readFile(doc, "utf8"), "# Guide\nphase: batch_verified\n");
     } finally {
       child.stdin.end();
       await new Promise((resolve) => child.once("exit", resolve));
     }
+  }));
+
+test("managedWriteBatch rejects duplicate targets and atomically executes mutual-reference create+update", () =>
+  withWorkspace(async ({ root, lockDir, backupDir }) => {
+    const indexDoc = path.join(root, "INDEX.md");
+    await writeFile(indexDoc, "# Index\n<!-- items -->\n", "utf8");
+    const newDoc = path.join(root, "docs", "new-guide.md");
+
+    const dup = await managedWriteBatch({
+      items: [
+        { targetPath: indexDoc, oldText: "<!-- items -->", content: "- a" },
+        { targetPath: path.join(root, ".", "INDEX.md"), oldText: "<!-- items -->", content: "- b" },
+      ],
+      authorizedRoots: [root],
+      lockDir,
+      backupDir,
+    });
+    assert.equal(dup.ok, false);
+    assert.equal(dup.reason, "duplicate_target_path");
+    assert.equal(await readFile(indexDoc, "utf8"), "# Index\n<!-- items -->\n");
+    assert.deepEqual(await readdir(lockDir), []);
+
+    // Mutual referential integrity check: INDEX must link new-guide.md AND new-guide.md must exist
+    const checkScript = path.join(root, "verify-mutual.mjs");
+    await writeFile(
+      checkScript,
+      [
+        'import { existsSync, readFileSync } from "node:fs";',
+        'const idx = readFileSync("INDEX.md", "utf8");',
+        'if (!idx.includes("docs/new-guide.md") || !existsSync("docs/new-guide.md")) process.exit(1);',
+      ].join("\n") + "\n",
+      "utf8",
+    );
+
+    const okBatch = await managedWriteBatch({
+      items: [
+        { targetPath: newDoc, mode: "create", content: "# New Guide\nok\n" },
+        { targetPath: indexDoc, oldText: "<!-- items -->", content: "- [New Guide](docs/new-guide.md)" },
+      ],
+      authorizedRoots: [root],
+      lockDir,
+      backupDir,
+      postWriteCheckCmd: "node verify-mutual.mjs",
+      postWriteCheckCwd: root,
+    });
+    assert.equal(okBatch.ok, true);
+    assert.equal(okBatch.status, "verified");
+    assert.equal(okBatch.count, 2);
+    assert.equal(await readFile(newDoc, "utf8"), "# New Guide\nok\n");
+    assert.equal(await readFile(indexDoc, "utf8"), "# Index\n- [New Guide](docs/new-guide.md)\n");
+    assert.deepEqual(await readdir(lockDir), []);
+
+    const batchManifest = JSON.parse(await readFile(okBatch.backupManifestPath, "utf8"));
+    assert.equal(batchManifest.kind, "managed_write_batch");
+    assert.equal(batchManifest.status, "verified");
+    assert.equal(batchManifest.items.length, 2);
+  }));
+
+test("managedWriteBatch rolls back all modified files and deletes newly created files when post_write_check_cmd fails", () =>
+  withWorkspace(async ({ root, lockDir, backupDir }) => {
+    const existingDoc = path.join(root, "INDEX.md");
+    const originalContent = "# Index\nstatus: clean\n";
+    await writeFile(existingDoc, originalContent, "utf8");
+    const createdDoc = path.join(root, "lessons", "broken.md");
+
+    const failBatch = await managedWriteBatch({
+      items: [
+        { targetPath: existingDoc, oldText: "status: clean", content: "status: dirty" },
+        { targetPath: createdDoc, mode: "create", content: "# Broken\n" },
+      ],
+      authorizedRoots: [root],
+      lockDir,
+      backupDir,
+      postWriteCheckCmd: "node -e \"process.exit(1)\"",
+      postWriteCheckCwd: root,
+    });
+
+    assert.equal(failBatch.ok, false);
+    assert.equal(failBatch.status, "rolled_back");
+    assert.equal(failBatch.reason, "post_write_check_failed");
+    assert.equal(failBatch.rollback?.restored, true);
+    assert.equal(await readFile(existingDoc, "utf8"), originalContent);
+    await assert.rejects(() => readFile(createdDoc, "utf8"), { code: "ENOENT" });
+    assert.deepEqual(await readdir(lockDir), []);
+
+    const manifest = JSON.parse(await readFile(failBatch.backupManifestPath, "utf8"));
+    assert.equal(manifest.status, "rolled_back");
+  }));
+
+test("normalize_lf controls CRLF handling in managedWrite and managedWriteBatch", () =>
+  withWorkspace(async ({ root, lockDir, backupDir }) => {
+    const legacyFile = path.join(root, "legacy.md");
+    await writeFile(legacyFile, "line1\r\nline2: old\r\nline3\r\n", "utf8");
+
+    const rejected = await managedWrite({
+      targetPath: legacyFile,
+      oldText: "line2: old",
+      content: "line2: new",
+      authorizedRoots: [root],
+      lockDir,
+      backupDir,
+      normalizeLf: false,
+    });
+    assert.equal(rejected.ok, false);
+    assert.equal(rejected.reason, "crlf_forbidden");
+    assert.equal(await readFile(legacyFile, "utf8"), "line1\r\nline2: old\r\nline3\r\n");
+
+    const normalizedSingle = await managedWrite({
+      targetPath: legacyFile,
+      oldText: "line2: old",
+      content: "line2: new",
+      authorizedRoots: [root],
+      lockDir,
+      backupDir,
+      normalizeLf: true,
+    });
+    assert.equal(normalizedSingle.ok, true);
+    assert.equal(await readFile(legacyFile, "utf8"), "line1\nline2: new\nline3\n");
+
+    const legacyBatchFile = path.join(root, "legacy-batch.md");
+    await writeFile(legacyBatchFile, "alpha\r\nbeta\r\n", "utf8");
+    const normalizedBatch = await managedWriteBatch({
+      items: [
+        { targetPath: legacyBatchFile, oldText: "beta", content: "gamma\r\ndelta" },
+      ],
+      authorizedRoots: [root],
+      lockDir,
+      backupDir,
+      normalizeLf: true,
+    });
+    assert.equal(normalizedBatch.ok, true);
+    assert.equal(await readFile(legacyBatchFile, "utf8"), "alpha\ngamma\ndelta\n");
   }));
