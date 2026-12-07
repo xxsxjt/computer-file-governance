@@ -39,6 +39,10 @@ test("Git tracked files exclude local handoffs, inventories, and machine-specifi
 test("package.json defines an explicit framework-only publish allowlist", async () => {
   const pkg = JSON.parse(await readFile(path.join(repoRoot, "package.json"), "utf8"));
   assert.ok(Array.isArray(pkg.files), "package.json must declare a files allowlist");
+  assert.ok(pkg.files.includes("README.md"));
+  assert.ok(pkg.files.includes("README.zh-CN.md"));
+  assert.ok(pkg.files.includes("NOTICE.md"));
+  assert.ok(pkg.files.includes("LICENSE"));
   assert.ok(!pkg.files.includes("HANDOFF.md"));
   assert.ok(!pkg.files.includes("private/"));
   assert.ok(!pkg.files.includes("tests/"));
