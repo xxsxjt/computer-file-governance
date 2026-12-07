@@ -39,6 +39,7 @@ When the task is lookup, handoff, or production rather than file relocation:
 3. Label each created file as temporary, intermediate, deliverable, evidence, rollback, cache, private_index, or manifest, then record its owner, role, privacy, lifecycle, and retention condition.
 4. Keep intermediate files out of deliverables, keep evidence out of source trees, keep rollback material out of public Git, and keep private indexes/manifests in the host's restricted location.
 5. On handoff, report workspace, artifact category, status, evidence reference, unresolved holds, and next step. Done requires the deliverable location and verification evidence to be findable.
+6. Before committing or pushing any repository, run `cfg-validate --repo <path>` (or MCP tool `cfg_repo_preflight` when configured) following [the repository preflight guide](docs/repo-preflight.md).
 
 File changes are a separate optional path. Use the bounded transaction workflow only when the current task authorizes a concrete change; indexing, workspace placement, and artifact reporting do not imply permission to move or delete files.
 

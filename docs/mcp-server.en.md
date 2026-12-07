@@ -26,9 +26,9 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (MCP framing & parameter validati
 
 ---
 
-## 2. MCP Tool Contract (7 Tools)
+## 2. MCP Tool Contract (8 Tools)
 
-### 2.1 Read-Only Tools (5)
+### 2.1 Read-Only Tools (6)
 
 | Tool | Required Args | Optional Args | Behavior & Boundary |
 | --- | --- | --- | --- |
@@ -37,6 +37,7 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (MCP framing & parameter validati
 | `cfg_suggest` | `input` | `note` | Returns dry-run `role`/`privacy`/`lifecycle` hints (`appliesMutation` is always `false`) |
 | `cfg_validate` | `payload` | `kind` (`auto`/`index`/`inventory`/`transaction`/`handoff`/`credential`) | Validates JSON Schema and semantic rules; `auto` detects schema kind by primary fields |
 | `cfg_managed_lookup` | — | `targetPath`, `query`, `limit`, `maxBytesPerFile` | Strictly contained within `authorized_roots`; rejects symlinks/junctions; reads one file/directory or searches path + text lines |
+| `cfg_repo_preflight` | `repoPath` | `scope` (`tracked`/`staged`/`all`), `profile` (`public`/`private`), `maxFileKb`, `configPath`, `allowNonGitFallback` | Read-only pre-commit/pre-push check inside `authorized_roots`: detects secret/path leaks, isolated artifacts, binary bloat, oversized files, and `.gitignore` gaps |
 
 ### 2.2 Bounded Write Gateway (2)
 

@@ -120,8 +120,8 @@ http://127.0.0.1:<端口>/#token=<64位令牌>
      args = ["/opt/computer-file-governance/bin/cfg-mcp.mjs", "--config", "/etc/cfg-mcp/workspace.mcp.json"]
      ```
 
-接入后，AI 就会拿到 **7 个工具**：
-- **5 个只读工具**：`cfg_find`（查清单）、`cfg_duplicates`（查重复）、`cfg_suggest`（分类建议）、`cfg_validate`（格式校验）、`cfg_managed_lookup`（授权目录安全查读）。
+接入后，AI 就会拿到 **8 个工具**：
+- **6 个只读工具**：`cfg_find`（查清单）、`cfg_duplicates`（查重复）、`cfg_suggest`（分类建议）、`cfg_validate`（格式校验）、`cfg_managed_lookup`（授权目录安全查读）、`cfg_repo_preflight`（提交/推 GitHub 前仓库安全体检，详见 [仓库预检指南](repo-preflight.zh-CN.md)）。
 - **2 个闭环写入网关**：`cfg_managed_write`（单文件）和 `cfg_managed_write_batch`（多文件同锁批量写）。写入前按路径字典序加互斥锁、做泄密扫描和 LF 换行检查、备份原件并生成回执；如果配了后置检查命令（`post_write_check_cmd`）且失败，**自动整批回滚并解锁**。
 
 ---

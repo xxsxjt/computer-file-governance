@@ -11,6 +11,7 @@
 - **第一次接触 / 非技术用户**：请先看大白话版 [小白上手与 AI 协作完整指南](docs/quickstart.zh-CN.md)（[English](docs/quickstart.md)），包含“怎么在浏览器点一点就用”、“怎么交给 AI”以及“如何让 AI 一步步教人”。
 - **浏览器可视化控制台（0 AI，支持中英切换）**：[无 AI 本地人类控制台说明](docs/human-gui.md)（[English](docs/human-gui.en.md)）。
 - **接给你的 AI 客户端（MCP）**：[通用 stdio MCP 适配器说明](docs/mcp-server.md)（[English](docs/mcp-server.en.md)），支持 Codex、Claude Code、OpenCode、Gemini CLI、Antigravity、Pi 等。
+- **任意项目推 GitHub 前一键安检**：[仓库预检指南](docs/repo-preflight.zh-CN.md)（[English](docs/repo-preflight.md)），使用 `cfg-validate --repo <path>` 或 MCP 工具 `cfg_repo_preflight` 在提交/推送前检查泄密、本机路径、隔离产物误跟踪、二进制膨胀与 `.gitignore` 缺口。
 - **AI 行为总规范与辅导人类准则**：[`SKILL.md`](SKILL.md)（[简体中文版](SKILL.zh-CN.md)）与 [Agent 首次接入指南](docs/agent-onboarding.md)（[English](docs/agent-onboarding.en.md)）。
 
 ## 内容
@@ -32,7 +33,7 @@
 - [Agent adapters](adapters/README.md)：将同一核心流程接入不同 Agent，不另造一套冲突规则。
 - [Vault 合同校验器](lib/credential-contract.mjs) 与 cfg-validate --kind credential：只校验 vault-adapter-v1 的合成 request/response/audit/lifecycle 合同、稳定错误类别、重试/幂等性、脱敏边界和轮换记录；不连接真实保险库或服务。
 - [JSON Schema](schemas/)：机器索引记录、库存摘要和变更事务记录格式。
-- [只读校验与预检库](lib/governance-validator.mjs) 及 CLI（`bin/cfg-validate.mjs`）：Schema 契约校验、库存摘要语义校验、授权根目录包含检查、链接/冲突预检与公开树脱敏扫描。
+- [只读校验、预检与跨仓推 GitHub 安检库](lib/governance-validator.mjs)（及 [`lib/repo-preflight.mjs`](lib/repo-preflight.mjs) / [`bin/cfg-validate.mjs`](bin/cfg-validate.mjs)）：Schema 契约校验、库存摘要语义校验、授权根目录包含检查、链接/冲突预检、公开树脱敏扫描，以及任意外部代码仓 `--repo <path>` 推仓前安检。
 - [清单检索器](bin/cfg-find.mjs)：在本地受限的 JSONL/gzip JSONL 元数据清单里按统一规范化路径片段检索，输出绝对路径和旧路径、hold、tombstone 解释；清单路径由 `--summary` 或 `CFG_INVENTORY_SUMMARY` 提供，不写死在框架中。
 - [可重建二级索引](lib/secondary-index.mjs) 与 `bin/cfg-find.mjs --index/--build-index`：使用 `normalized_path_substring_v1`（NFKC、大小写折叠、斜杠规范化后的路径字面子串）统一线性与二级索引语义；按授权清单的字节数和 SHA-256 判断新鲜度，旧索引自动降级为线性查询并标出 stale 原因。
 - [重复簇分析](lib/duplicate-clusters.mjs) 与 CLI（`bin/cfg-duplicates.mjs`）：只消费已授权的索引记录，按算法/摘要聚合 REVIEW_ONLY 候选，默认排除 hold/retired/secret，不读取正文、不移动、不删除。
@@ -44,7 +45,7 @@
 - [依赖与第三方来源审计](docs/dependency-audit.md)：运行时依赖只有 ajv 与 ajv-formats（JSON Schema 校验），由 package-lock.json 锁定；发布入口导入的第三方包必须声明为运行时依赖，有测试把关。
 - [企业控制映射](docs/enterprise-controls.md)：RBAC、哈希审计链、retention/legal hold、SLO 与合规证据导出的框架级边界。
 - [有界事务执行器](lib/governance-executor.mjs) 及 CLI（`bin/cfg-tidy.mjs`）：一个可选的、按任务授权调用的参考执行器。`plan` 生成 dry-run、Schema 合法 manifest 与计划摘要 `plan_sha256`；`apply` 只接受调用方提供、绑定同一摘要的审批记录，证据写入宿主声明的独立证据根，第一次改动前先写出 manifest（进程中断后也能回滚），先备份并校验再移动，逐文件 SHA-256 校验且不覆盖已有目标；`rollback` 要求重新声明授权根与证据根，复核 manifest 后按操作类型恢复，不覆盖重建的源文件，只在确认同样内容另有校验过的副本后才删除文件。它不是后台整理器，也不是使用本框架的必经路径。
-- [通用 stdio MCP 适配器](bin/cfg-mcp.mjs)（说明见 [docs/mcp-server.md](docs/mcp-server.md)，实现在 `lib/mcp-server.mjs` + `lib/managed-write.mjs`）：薄协议适配层，通过配置注入 `authorized_roots`、锁目录、备份目录与可选 `post_write_check_cmd`，暴露只读工具（`cfg_find`、`cfg_duplicates`、`cfg_suggest`、`cfg_validate`、`cfg_managed_lookup`）与受控闭环写入网关（`cfg_managed_write`、`cfg_managed_write_batch`：越界拦截 → 字典序互斥锁 → 泄密/无 BOM/LF 预检及可选 `normalize_lf` → SHA-256 备份 → 原子替换 → 后置校验失败整批自动回滚）。
+- [通用 stdio MCP 适配器](bin/cfg-mcp.mjs)（说明见 [docs/mcp-server.md](docs/mcp-server.md)，实现在 `lib/mcp-server.mjs` + `lib/managed-write.mjs`）：薄协议适配层，通过配置注入 `authorized_roots`、锁目录、备份目录与可选 `post_write_check_cmd`，暴露只读工具（`cfg_find`、`cfg_duplicates`、`cfg_suggest`、`cfg_validate`、`cfg_managed_lookup`、`cfg_repo_preflight`）与受控闭环写入网关（`cfg_managed_write`、`cfg_managed_write_batch`：越界拦截 → 字典序互斥锁 → 泄密/无 BOM/LF 预检及可选 `normalize_lf` → SHA-256 备份 → 原子替换 → 后置校验失败整批自动回滚）。
 - [无 AI 本地人类控制台](bin/cfg-ui.mjs)（说明见 [docs/human-gui.md](docs/human-gui.md)，实现在 `lib/ui-server.mjs` + `lib/ui-assets.mjs`）：仅绑定 `127.0.0.1`、零 LLM 与零新增外部依赖，直接复用 `lib/*` 提供统一索引浏览、重复簇与 dry-run 分类审阅、`cfg-tidy` 事务审批（绑定 `plan_sha256`）与一键回滚台。
 - [合成索引基准](scripts/benchmark-secondary-index.mjs)：`npm run bench:index -- --rows 2000 --queries 20`，只生成合成元数据，测量二级索引查询与线性查询的 p50/p95，不读取真实清单。
 

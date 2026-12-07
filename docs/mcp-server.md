@@ -26,9 +26,9 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 
 ---
 
-## 2. 暴露的 MCP 工具契约（共 7 个）
+## 2. 暴露的 MCP 工具契约（共 8 个）
 
-### 2.1 只读工具（5 个）
+### 2.1 只读工具（6 个）
 
 | 工具名 | 必填参数 | 可选参数 | 行为与边界 |
 |---|---|---|---|
@@ -37,6 +37,7 @@ bin/cfg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 | `cfg_suggest` | `input` | `note` | 基于文件名、目录上下文与已有记录输出 dry-run `role` / `privacy` / `lifecycle` 建议，`appliesMutation` 恒为 `false` |
 | `cfg_validate` | `payload` | `kind`（`auto` / `index` / `inventory` / `transaction` / `handoff` / `credential`） | 按对应 JSON Schema 与语义规则校验载荷；`auto` 依据主键字段自动识别类型 |
 | `cfg_managed_lookup` | — | `targetPath`、`query`、`limit`、`maxBytesPerFile` | 严格限制在 `authorized_roots` 内且拒绝符号链接/联接点；传 `targetPath` 时读取单个受限文件或列目录，传 `query` 时按路径与文本行检索 |
+| `cfg_repo_preflight` | `repoPath` | `scope`（`tracked`/`staged`/`all`）、`profile`（`public`/`private`）、`maxFileKb`、`configPath`、`allowNonGitFallback` | 严格限制在 `authorized_roots` 内执行只读仓库安检：检查泄露/本机路径、隔离产物误跟踪、二进制与超限大文件以及 `.gitignore` 缺口 |
 
 ### 2.2 受控写入网关（2 个）
 

@@ -102,8 +102,8 @@ If your AI client supports **MCP (Model Context Protocol)** (such as Claude Code
    - JSON clients (`mcpServers`): `"command": "node"`, `"args": ["/opt/computer-file-governance/bin/cfg-mcp.mjs", "--config", "/etc/cfg-mcp/workspace.mcp.json"]`
    - TOML clients: `command = "node"`, `args = ["/opt/computer-file-governance/bin/cfg-mcp.mjs", "--config", "/etc/cfg-mcp/workspace.mcp.json"]`
 
-Your AI now gets **7 bounded tools**:
-- **5 Read-Only Tools**: `cfg_find`, `cfg_duplicates`, `cfg_suggest`, `cfg_validate`, `cfg_managed_lookup`
+Your AI now gets **8 bounded tools**:
+- **6 Read-Only Tools**: `cfg_find`, `cfg_duplicates`, `cfg_suggest`, `cfg_validate`, `cfg_managed_lookup`, `cfg_repo_preflight` (pre-commit/pre-push repository safety check; see [Repository Preflight Guide](repo-preflight.md))
 - **2 Protected Write Tools**: `cfg_managed_write` (single file) and `cfg_managed_write_batch` (atomic multi-file transaction with sorted locks, secret leak scan, SHA-256 backup, optional post-write validator, and automatic rollback if validation fails).
 
 ---

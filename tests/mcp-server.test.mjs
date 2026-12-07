@@ -308,6 +308,7 @@ test("cfg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
         "cfg_managed_lookup",
         "cfg_managed_write",
         "cfg_managed_write_batch",
+        "cfg_repo_preflight",
         "cfg_suggest",
         "cfg_validate",
       ]);
@@ -355,6 +356,20 @@ test("cfg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
       assert.equal(batchRes.result.structuredContent.count, 2);
       assert.equal(await readFile(batchDoc, "utf8"), "# Extra\n");
       assert.equal(await readFile(doc, "utf8"), "# Guide\nphase: batch_verified\n");
+
+      const preflightInside = await rpc("tools/call", {
+        name: "cfg_repo_preflight",
+        arguments: { repoPath: root, scope: "all" },
+      });
+      assert.equal(preflightInside.result.isError, false);
+      assert.equal(preflightInside.result.structuredContent.ok, true);
+
+      const preflightOutside = await rpc("tools/call", {
+        name: "cfg_repo_preflight",
+        arguments: { repoPath: repoRoot, scope: "tracked" },
+      });
+      assert.equal(preflightOutside.result.isError, true);
+      assert.equal(preflightOutside.result.structuredContent.reason, "path_outside_authorized_roots");
     } finally {
       child.stdin.end();
       await new Promise((resolve) => child.once("exit", resolve));
