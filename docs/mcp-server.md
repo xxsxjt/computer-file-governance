@@ -1,4 +1,8 @@
+[English](mcp-server.en.md) | [简体中文](mcp-server.md)
+
 # 通用 stdio MCP 适配器说明（`docs/mcp-server.md`）
+
+> 想把 MCP 接给自己的 AI 并让它用大白话教普通人操作？请结合 [小白上手与 AI 协作完整指南](quickstart.zh-CN.md) 一起看。
 
 本文说明 [`bin/cfg-mcp.mjs`](../bin/cfg-mcp.mjs) 提供的标准 stdio JSON-RPC 2.0 MCP 服务契约、外部配置注入方式与闭环写入保护机制。它是复用 [`lib/*`](../lib/mcp-server.mjs) 的薄协议适配层，不硬编码任何宿主机路径、私有仓库或特定知识库目录。
 

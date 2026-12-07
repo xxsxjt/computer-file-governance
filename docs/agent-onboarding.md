@@ -1,3 +1,5 @@
+[English](agent-onboarding.en.md) | [简体中文](agent-onboarding.md)
+
 # Agent 首次接入与单一事实源
 
 ## 目标

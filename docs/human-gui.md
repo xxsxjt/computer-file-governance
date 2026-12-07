@@ -1,6 +1,10 @@
+[English](human-gui.en.md) | [简体中文](human-gui.md)
+
 # 无 AI 本地人类控制台说明（`docs/human-gui.md`）
 
-本文说明 [`bin/cfg-ui.mjs`](../bin/cfg-ui.mjs) 与 [`lib/ui-server.mjs`](../lib/ui-server.mjs) 提供的无 AI 本地人类操作界面（0 LLM 调用、零第三方新增 npm 依赖、直接复用 [`lib/*`](../lib/governance-executor.mjs) 核心逻辑）。
+> 第一次使用？可以先看大白话版 [小白上手与 AI 协作完整指南](quickstart.zh-CN.md)。
+
+本文说明 [`bin/cfg-ui.mjs`](../bin/cfg-ui.mjs) 与 [`lib/ui-server.mjs`](../lib/ui-server.mjs) 提供的无 AI 本地人类操作界面（0 LLM 调用、零第三方新增 npm 依赖、直接复用 [`lib/*`](../lib/governance-executor.mjs) 核心逻辑）。网页右上角内置 **简体中文 / English** 一键切换按钮。
 
 ---
 

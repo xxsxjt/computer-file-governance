@@ -6,6 +6,13 @@
 
 根目录 SKILL.md 是 Agent 接入入口，但项目不只是一个 Agent Skill。平台 profile 只描述差异，不假设所有电脑或服务器有相同盘符、目录结构或所有者。公开仓库保存规范、schema、参考代码和合成示例，不保存任何机器的真实路径、目录清单、日志、凭据、私有索引或私人 manifest。
 
+## 小白与 AI 快速上手入口
+
+- **第一次接触 / 非技术用户**：请先看大白话版 [小白上手与 AI 协作完整指南](docs/quickstart.zh-CN.md)（[English](docs/quickstart.md)），包含“怎么在浏览器点一点就用”、“怎么交给 AI”以及“如何让 AI 一步步教人”。
+- **浏览器可视化控制台（0 AI，支持中英切换）**：[无 AI 本地人类控制台说明](docs/human-gui.md)（[English](docs/human-gui.en.md)）。
+- **接给你的 AI 客户端（MCP）**：[通用 stdio MCP 适配器说明](docs/mcp-server.md)（[English](docs/mcp-server.en.md)），支持 Codex、Claude Code、OpenCode、Gemini CLI、Antigravity、Pi 等。
+- **AI 行为总规范与辅导人类准则**：[`SKILL.md`](SKILL.md)（[简体中文版](SKILL.zh-CN.md)）与 [Agent 首次接入指南](docs/agent-onboarding.md)（[English](docs/agent-onboarding.en.md)）。
+
 ## 内容
 
 - [SKILL.md](SKILL.md)：可移植的治理流程，供支持 Agent Skills 的 Agent 加载。

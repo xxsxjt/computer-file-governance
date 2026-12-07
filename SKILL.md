@@ -4,10 +4,12 @@ description: Apply when establishing or using a whole-machine file governance, s
 license: AGPL-3.0-only
 compatibility: Works with Agent Skills-compatible systems; platform-specific operations require a matching profile and an authorized filesystem or remote-management tool.
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Computer File Governance
+
+[English](SKILL.md) | [简体中文](SKILL.zh-CN.md) | [Beginner & AI Quickstart](docs/quickstart.md)
 
 Use this Skill as the Agent entry point to a broader whole-machine governance framework. The primary objective is to make files, workspaces, artifacts, and shareable metadata on one computer follow one set of rules and one searchable index, so people and multiple Agents can find and hand off the same information. The framework also defines workspace/artifact boundaries and optional vault-backed non-plaintext service calls. Moving or deleting items is only a bounded action, never the definition of success. Read [the architecture boundary](docs/architecture.md) and [the artifact lifecycle](docs/artifact-lifecycle.md) before treating any executor as a required path.
 
@@ -52,6 +54,17 @@ File changes are a separate optional path. Use the bounded transaction workflow 
 - A schema-valid index or transaction manifest is data-shape validation, not proof of path containment, link/mount safety, collision-free targets, authorization, or successful rollback; runtime adapters must verify those against the actual filesystem.
 - If the operating system or external service itself requires an authorization step that cannot be represented by the current text instruction, stop at that boundary; do not replace it with a lower-level method to bypass the platform requirement. Tool-generated duplicate confirmation dialogs are not an independent authorization rule.
 
+## Coaching non-technical users
+
+When helping an everyday user set up or operate these tools, follow [the Beginner & AI Collaboration Quickstart](docs/quickstart.md) ([简体中文](docs/quickstart.zh-CN.md)):
+
+1. **Match the user's language and translate jargon first.** Explain `authorized_roots` as "the folder allowlist you approved", `dry-run` / `plan_sha256` as "a zero-change preview receipt before anything moves", `hold` as "protected / do not touch", `REVIEW_ONLY` as "human review only (never auto-deletes)", and `Rollback` as "one-click undo".
+2. **Pick the lowest-friction entry point for the user's goal.**
+   - Human wants visual browsing, duplicate review, or click-to-approve & undo with zero AI guessing -> give an exact copy-paste `bin/cfg-ui.mjs` command for their folders and summarize the 3 tabs in 3 plain steps.
+   - Human wants the AI to search and edit governed docs safely -> help write a minimal external `cfg-mcp` config (never hardcode user paths inside the repo) following [the generic stdio MCP guide](docs/mcp-server.en.md).
+3. **Never dump raw JSON without a 3-point plain summary.** Lead every action report with: (a) whether files changed yet, (b) exact paths affected, and (c) the exact Rollback button or command to undo.
+4. **Never train users to bypass safety stops.** Explain why `hold`, `destination_exists_conflict`, `stale` index, or containment rejections protected their data instead of suggesting removing guards.
+
 ## References
 
-Read [the maturity criteria](docs/maturity-criteria.md), [the stepwise implementation plan](docs/implementation-plan.md), [the governance model](docs/governance-model.md), [the generic stdio MCP server guide](docs/mcp-server.md), and [the zero-AI local human GUI guide](docs/human-gui.md) first, then the relevant platform profile: [Windows](profiles/windows.md), [Linux server](profiles/linux-server.md), or [Downloads](scenarios/downloads.md). When using local credentials, follow [non-plaintext credential use](docs/credential-use.md). The [schemas](schemas/) describe portable record shapes, not a requirement to upload local records. Schema $id values are versioned; incompatible changes require a new identifier and a migration note.
+Read [the Beginner & AI Quickstart](docs/quickstart.md) ([简体中文](docs/quickstart.zh-CN.md)), [the maturity criteria](docs/maturity-criteria.md), [the stepwise implementation plan](docs/implementation-plan.md), [the governance model](docs/governance-model.md), [the generic stdio MCP server guide](docs/mcp-server.en.md), and [the zero-AI local human GUI guide](docs/human-gui.en.md) first, then the relevant platform profile: [Windows](profiles/windows.md), [Linux server](profiles/linux-server.md), or [Downloads](scenarios/downloads.md). When using local credentials, follow [non-plaintext credential use](docs/credential-use.md). The [schemas](schemas/) describe portable record shapes, not a requirement to upload local records. Schema $id values are versioned; incompatible changes require a new identifier and a migration note.

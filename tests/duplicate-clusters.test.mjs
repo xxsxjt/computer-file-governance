@@ -44,3 +44,33 @@ test("fingerprint disagreement never creates a cluster", () => {
   ]);
   assert.equal(result.clusters.length, 0);
 });
+
+test("inventory manifest rows without item_ref resolve rootId:relativePath refs", () => {
+  const digest = "c".repeat(64);
+  const result = buildDuplicateClusters([
+    {
+      recordType: "entry",
+      rootId: "demo-root",
+      relativePath: "inbox/draft.txt",
+      role: "inbox",
+      privacy: "internal",
+      lifecycle: "working",
+      content_fingerprint: { algorithm: "sha256", digest },
+    },
+    {
+      recordType: "entry",
+      rootId: "demo-root",
+      relativePath: "archive/final.txt",
+      role: "archive",
+      privacy: "internal",
+      lifecycle: "archive",
+      content_fingerprint: { algorithm: "sha256", digest },
+    },
+  ]);
+  assert.equal(result.clusters.length, 1);
+  assert.equal(result.clusters[0].suggestedCanonicalRef, "demo-root:archive/final.txt");
+  assert.deepEqual(
+    result.clusters[0].members.map((m) => m.item_ref),
+    ["demo-root:archive/final.txt", "demo-root:inbox/draft.txt"],
+  );
+});

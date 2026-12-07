@@ -139,14 +139,17 @@ test("startUiServer enforces strict 127.0.0.1 binding, strict CSP, and Host/Toke
       assert.equal(htmlRes.headers["x-content-type-options"], "nosniff");
       assert.equal(htmlRes.headers["referrer-policy"], "no-referrer");
       assert.ok(!htmlRes.body.includes(root), "HTML shell must not embed local roots or business data");
+      assert.ok(htmlRes.body.includes("lang-toggle-btn"), "HTML shell must expose bilingual language toggle");
 
       const jsRes = await rawHttpRequest({ port: ui.port, reqPath: "/app.js", headers: { Host: host } });
       assert.equal(jsRes.statusCode, 200);
       assert.ok(jsRes.body.includes("history.replaceState"));
+      assert.ok(jsRes.body.includes("I18N"), "UI client must include EN/ZH bilingual dictionary");
       assert.ok(!jsRes.body.includes("innerHTML"), "UI client must not use innerHTML");
 
       const cssRes = await rawHttpRequest({ port: ui.port, reqPath: "/styles.css", headers: { Host: host } });
       assert.equal(cssRes.statusCode, 200);
+      assert.ok(cssRes.body.includes("overflow-wrap: anywhere"), "UI styles must wrap long digests and paths cleanly");
 
       // Host validation (DNS rebinding guard)
       const badHost = await rawHttpRequest({ port: ui.port, reqPath: "/", headers: { Host: `localhost:${ui.port}` } });
@@ -229,6 +232,7 @@ test("cfg-ui read-only endpoints and full plan -> mismatch reject -> apply -> ro
       assert.equal(dupRes.statusCode, 200);
       assert.equal(dupJson.summary.clusterCount, 1);
       assert.equal(dupJson.clusters[0].actionPolicy, "REVIEW_ONLY");
+      assert.equal(dupJson.clusters[0].suggestedCanonicalRef, "managed:archive/alpha-copy.txt");
 
       const suggestRes = await rawHttpRequest({
         port: ui.port,
@@ -259,6 +263,23 @@ test("cfg-ui read-only endpoints and full plan -> mismatch reject -> apply -> ro
       assert.equal(planJson.status, "planned");
       assert.match(planJson.plan_sha256, /^[a-f0-9]{64}$/);
       assert.equal(await readFile(docA, "utf8"), sharedText);
+
+      // Verify explicit lang: "en" selects English summary text while default stays zh
+      const planEnRes = await rawHttpRequest({
+        port: ui.port,
+        method: "POST",
+        reqPath: "/api/tidy/plan",
+        headers: { ...authHeaders, Origin: origin, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lang: "en",
+          operation: "move",
+          scope: "ui e2e test",
+          evidence_dir: evidenceDir,
+          items: [{ source: docA, destination: dest }],
+        }),
+      });
+      assert.equal(planEnRes.statusCode, 200);
+      assert.match(JSON.parse(planEnRes.body).report.text, /Governance result summary/);
 
       // 3. Apply with wrong digest is rejected
       const badApply = await rawHttpRequest({
