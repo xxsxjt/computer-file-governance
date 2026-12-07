@@ -17,6 +17,7 @@
     "./credential-contract": "./lib/credential-contract.mjs",
     "./managed-write": "./lib/managed-write.mjs",
     "./mcp-server": "./lib/mcp-server.mjs",
+    "./ui-server": "./lib/ui-server.mjs",
     "./schemas/*": "./schemas/*"
   },
   "bin": {
@@ -25,7 +26,8 @@
     "cfg-duplicates": "./bin/cfg-duplicates.mjs",
     "cfg-suggest": "./bin/cfg-suggest.mjs",
     "cfg-tidy": "./bin/cfg-tidy.mjs",
-    "cfg-mcp": "./bin/cfg-mcp.mjs"
+    "cfg-mcp": "./bin/cfg-mcp.mjs",
+    "cfg-ui": "./bin/cfg-ui.mjs"
   },
   "files": [
     "SKILL.md",

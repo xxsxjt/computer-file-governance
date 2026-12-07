@@ -15,6 +15,7 @@ const expectedExports = {
   "./credential-contract": "./lib/credential-contract.mjs",
   "./managed-write": "./lib/managed-write.mjs",
   "./mcp-server": "./lib/mcp-server.mjs",
+  "./ui-server": "./lib/ui-server.mjs",
   "./schemas/*": "./schemas/*",
 };
 

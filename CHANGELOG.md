@@ -4,6 +4,7 @@ All notable changes to the public framework are recorded here. Local inventories
 
 ## Unreleased
 
+- Added zero-AI local human GUI (`bin/cfg-ui.mjs`, `lib/ui-server.mjs`, `lib/ui-assets.mjs`, `docs/human-gui.md`) bound strictly to `127.0.0.1` with strict CSP (`script-src 'self'`, `frame-ancestors 'none'`, no `unsafe-inline`), fragment `#token=...` session authentication (`X-CFG-UI-Token` + `Host` + `Origin` checks on `/api/*`), and three core views: unified index browser, duplicate/classification review, and bounded `cfg-tidy` plan/apply (`plan_sha256` + `ui_confirmation`) + one-click rollback.
 - Added `managedWriteBatch` (`lib/managed-write.mjs`) and MCP tool `cfg_managed_write_batch` (`lib/mcp-server.mjs`) for multi-file atomic transactions with duplicate-target rejection, lexicographical sorted lock acquisition, full preflight/backup staging before disk writes, single `post_write_check_cmd` verification, and whole-batch atomic rollback (restoring modified files from SHA-256 backups and removing newly created files).
 - Added optional `normalize_lf` / `normalizeLf` flag (default `false`) to `managedWrite`, `managedWriteBatch`, `cfg_managed_write`, and `cfg_managed_write_batch` so legacy CRLF files can be normalized cleanly to LF during `replace` without triggering `crlf_forbidden`.
 
