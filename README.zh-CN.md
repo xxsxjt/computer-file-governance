@@ -37,6 +37,7 @@
 - [依赖与第三方来源审计](docs/dependency-audit.md)：运行时依赖只有 ajv 与 ajv-formats（JSON Schema 校验），由 package-lock.json 锁定；发布入口导入的第三方包必须声明为运行时依赖，有测试把关。
 - [企业控制映射](docs/enterprise-controls.md)：RBAC、哈希审计链、retention/legal hold、SLO 与合规证据导出的框架级边界。
 - [有界事务执行器](lib/governance-executor.mjs) 及 CLI（`bin/cfg-tidy.mjs`）：一个可选的、按任务授权调用的参考执行器。`plan` 生成 dry-run、Schema 合法 manifest 与计划摘要 `plan_sha256`；`apply` 只接受调用方提供、绑定同一摘要的审批记录，证据写入宿主声明的独立证据根，第一次改动前先写出 manifest（进程中断后也能回滚），先备份并校验再移动，逐文件 SHA-256 校验且不覆盖已有目标；`rollback` 要求重新声明授权根与证据根，复核 manifest 后按操作类型恢复，不覆盖重建的源文件，只在确认同样内容另有校验过的副本后才删除文件。它不是后台整理器，也不是使用本框架的必经路径。
+- [通用 stdio MCP 适配器](bin/cfg-mcp.mjs)（`lib/mcp-server.mjs` + `lib/managed-write.mjs`）：薄协议适配层，通过配置注入 `authorized_roots`、锁目录、备份目录与可选 `post_write_check_cmd`，暴露只读工具（`cfg_find`、`cfg_duplicates`、`cfg_suggest`、`cfg_validate`、`cfg_managed_lookup`）与受控闭环写入网关 `cfg_managed_write`（越界拦截 → 互斥锁 → 泄密/无 BOM/LF 预检 → SHA-256 备份 → 原子替换 → 后置校验失败自动回滚）。
 - [合成索引基准](scripts/benchmark-secondary-index.mjs)：`npm run bench:index -- --rows 2000 --queries 20`，只生成合成元数据，测量二级索引查询与线性查询的 p50/p95，不读取真实清单。
 
 清单采集器不是本仓库的必备核心；真实宿主可自行提供只读、授权、有界的 manifest 采集适配器，公开仓库只定义清单消费、索引和 freshness 语义。

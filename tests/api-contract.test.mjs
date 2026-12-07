@@ -13,6 +13,8 @@ const expectedExports = {
   "./user-report": "./lib/user-report.mjs",
   "./enterprise-controls": "./lib/enterprise-controls.mjs",
   "./credential-contract": "./lib/credential-contract.mjs",
+  "./managed-write": "./lib/managed-write.mjs",
+  "./mcp-server": "./lib/mcp-server.mjs",
   "./schemas/*": "./schemas/*",
 };
 
