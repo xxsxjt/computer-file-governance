@@ -2,6 +2,12 @@
 
 All notable changes to the public framework are recorded here. Local inventories, session content, transaction evidence, credentials, and machine paths are never recorded here.
 
+## 0.8.0
+
+- **Universal Agent Governance Modules & Host Trigger Snippets**: Added [`docs/agent-governance-rules.md`](docs/agent-governance-rules.md) ([English](docs/agent-governance-rules.en.md)), expanded [`docs/artifact-lifecycle.md`](docs/artifact-lifecycle.md) and [`SKILL.md`](SKILL.md) / [`SKILL.zh-CN.md`](SKILL.zh-CN.md), and published compact resident trigger templates under `adapters/examples/host-triggers/` (`AGENTS-snippet.md`, `AGENTS-snippet.zh-CN.md`) covering six modules: workspace topology & `project_groups` linking, proactive smell detection vs confirmed execution, full path & rollback delivery, temporary script isolation / 3-line header / 3-tier triage (`Discard` / `Archive` / `Promote`), `<= 2`-line correction-reflection routing, and upstream-friendly customization order.
+- **External Soft-Override Policy Engine (`lib/policy.mjs`, `wsg_get_policy`)**: Added built-in defaults (`DEFAULT_GOVERNANCE_POLICY`), prototype-safe deep merging (`resolveEffectivePolicy`), and `--preferences` / `WSG_PREFERENCES_FILE` / `preferences_file` injection, exposed as the 9th MCP tool `wsg_get_policy`.
+- **AI-First Bounded Workspace Scanner (`lib/scanner.mjs`, `bin/wsg-scan.mjs`, `wsg_scan`)**: Added zero-dependency read-only scanner enforcing non-traversal of symlinks/junctions and default excludes, fast two-phase deduplication (size + 8 KiB head/tail + streaming SHA-256), token-capped aggregate summaries (`totals`, `byDirectory`, `byExtension`, duplicate `topClusters`, `largeFiles`, `tempScriptCandidates`, and 4 smells), and optional isolated emission of schema-valid `inventory-summary.json`, `manifest.jsonl`, and `secondary-index.json`, exposed as the 10th MCP tool `wsg_scan` (`docs/scanner.md`, `docs/scanner.en.md`).
+
 ## 0.7.0
 
 - **Breaking rename (`workspace-governance` / `wsg-*`)**: Renamed the public repository and npm package from `computer-file-governance` to `workspace-governance` to reflect its universal scope across project code/artifact isolation, GitHub pre-push safety, AI MCP guardrails, and reversible file operations.
