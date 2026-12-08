@@ -9,7 +9,7 @@
 ## 1. 安全边界与性能优化
 
 - **只读与链接门禁**：严格校验扫描根（MCP 模式下强校验在 `authorized_roots` 内）；遇到任何符号链接或目录联接点直接跳过并计入 `symlinkOrJunctionSkipped`，绝不跟随越界。
-- **默认排除列表**：内置跳过 `.git`、`node_modules`、`.pnpm-store`、`.venv`、`venv`、`__pycache__`、`.next`、`dist`、`build`、`target`、`$RECYCLE.BIN`、`System Volume Information`、`.Trash`，支持 `--exclude` 与 `--config` 扩展。
+- **默认排除列表**：内置跳过 `.git`、`.gradle`、`.cache`、`node_modules`、`.pnpm-store`、`.venv`、`venv`、`__pycache__`、`.next`、`dist`、`build`、`target`、`$RECYCLE.BIN`、`System Volume Information`、`.Trash`，支持 `--exclude`、`--config` 与外置 `wsg-preferences.json` 的 `scanner.exclude_dirs` 扩展；识别 `tempScriptCandidates` 时会自动排除正规单元测试目录（`test/`、`tests/`、`__tests__/`、`spec/`）下的测试文件，并将独立 `logs/` / `logs.pre-*` 子目录日志按目录聚合，避免掩盖根目录散落的 `.bak`/`.log`。
 - **两阶段判重（不卡大盘）**：先按文件大小分组；大文件先算头尾 8 KiB 指纹（≤16 KiB 文件直算一次全量哈希），仅对头尾碰撞的候选算流式全量 SHA-256；自动跳过 0 字节占位文件。
 - **隔离输出检查**：当指定 `--out <dir>` / `outputDir` 时，强制禁止把 `inventory-summary.json` / `manifest.jsonl` / `secondary-index.json` 写进被扫描的源码树内。
 

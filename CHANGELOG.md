@@ -2,6 +2,14 @@
 
 All notable changes to the public framework are recorded here. Local inventories, session content, transaction evidence, credentials, and machine paths are never recorded here.
 
+## 0.8.1
+
+- **Scanner Signal-to-Noise Tightening (`lib/scanner.mjs`)**:
+  - Added `.gradle` and `.cache` to `DEFAULT_EXCLUDE_DIRS` to prevent build/language caches from inflating duplicate clusters or hitting bounded entry limits.
+  - Excluded unit-test scripts inside `test/`, `tests/`, `__tests__/`, and `spec/` directories (outside isolated temp/scratch folders) from `tempScriptCandidates`.
+  - Aggregated `.log` files inside dedicated `logs/` and `logs.pre-*` directories per folder (`aggregatedLogDirs`, `uncollapsedCount`, `aggregatedLogDirCount`, `aggregatedLogFilesCount`) in `artifact_boundary_leak` so scattered root `.bak`/`.log` leaks remain clearly visible in `samples`.
+- **Policy-Driven Scan Excludes (`lib/policy.mjs`, `lib/mcp-server.mjs`)**: Added `scanner.exclude_dirs` to `DEFAULT_GOVERNANCE_POLICY` and the `wsg_get_policy` schema enum so host-specific build/artifact directories can be excluded cleanly via external `wsg-preferences.json`.
+
 ## 0.8.0
 
 - **Universal Agent Governance Modules & Host Trigger Snippets**: Added [`docs/agent-governance-rules.md`](docs/agent-governance-rules.md) ([English](docs/agent-governance-rules.en.md)), expanded [`docs/artifact-lifecycle.md`](docs/artifact-lifecycle.md) and [`SKILL.md`](SKILL.md) / [`SKILL.zh-CN.md`](SKILL.zh-CN.md), and published compact resident trigger templates under `adapters/examples/host-triggers/` (`AGENTS-snippet.md`, `AGENTS-snippet.zh-CN.md`) covering six modules: workspace topology & `project_groups` linking, proactive smell detection vs confirmed execution, full path & rollback delivery, temporary script isolation / 3-line header / 3-tier triage (`Discard` / `Archive` / `Promote`), `<= 2`-line correction-reflection routing, and upstream-friendly customization order.

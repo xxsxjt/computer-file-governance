@@ -125,3 +125,64 @@ test("scanWorkspace enforces exclusions, refuses symlink traversal, runs two-pha
     await rm(base, { recursive: true, force: true });
   }
 });
+
+test("scanWorkspace skips .gradle/.cache, ignores test-dir unit tests, aggregates log dirs, and honors policy.scanner.exclude_dirs", async () => {
+  const base = await mkdtemp(path.join(os.tmpdir(), "wsg-scan-snr-"));
+  const root = path.join(base, "repo");
+  try {
+    await mkdir(path.join(root, ".gradle", "caches"), { recursive: true });
+    await mkdir(path.join(root, ".cache", "pip"), { recursive: true });
+    await mkdir(path.join(root, "dist-custom", "bin"), { recursive: true });
+    await mkdir(path.join(root, "tests"), { recursive: true });
+    await mkdir(path.join(root, "__tests__"), { recursive: true });
+    await mkdir(path.join(root, "logs"), { recursive: true });
+    await mkdir(path.join(root, "logs.pre-run-1"), { recursive: true });
+
+    // Excluded caches + custom policy exclude dir
+    await writeFile(path.join(root, ".gradle", "caches", "dup.bin"), "same-cache-payload\n", "utf8");
+    await writeFile(path.join(root, ".cache", "pip", "dup.bin"), "same-cache-payload\n", "utf8");
+    await writeFile(path.join(root, "dist-custom", "bin", "app.js"), "bundled\n", "utf8");
+
+    // Legitimate unit tests should NOT trigger tempScriptCandidates
+    await writeFile(path.join(root, "tests", "test_core.py"), "assert True\n", "utf8");
+    await writeFile(path.join(root, "__tests__", "debug-helper.mjs"), "export const ok = true;\n", "utf8");
+
+    // Real scattered temp script at root MUST still trigger
+    await writeFile(path.join(root, "temp_probe.py"), "print('hi')\n", "utf8");
+
+    // Scattered root .bak + noisy log dirs (with maxItems: 2, aggregated dirs must NOT bury root .bak)
+    await writeFile(path.join(root, "build.gradle.bak"), "backup\n", "utf8");
+    for (let i = 0; i < 4; i += 1) {
+      await writeFile(path.join(root, "logs", `debug-${i}.log`), `line-${i}\n`, "utf8");
+    }
+    await writeFile(path.join(root, "logs.pre-run-1", "latest.log"), "old-run\n", "utf8");
+
+    const res = await scanWorkspace([root], {
+      maxItems: 2,
+      staleScriptDays: 0,
+      policy: {
+        scanner: {
+          exclude_dirs: ["dist-custom"],
+        },
+      },
+    });
+
+    assert.equal(res.ok, true);
+    assert.equal(res.totals.excludedDirsSkipped, 3);
+    assert.equal(res.duplicates.clusterCount, 0);
+    assert.equal(res.tempScriptCandidates.total, 1);
+    assert.equal(path.basename(res.tempScriptCandidates.items[0].path), "temp_probe.py");
+
+    const leakSmell = res.smells.find((s) => s.smell === "artifact_boundary_leak");
+    assert.ok(leakSmell);
+    assert.equal(leakSmell.count, 6);
+    assert.equal(leakSmell.uncollapsedCount, 1);
+    assert.equal(leakSmell.aggregatedLogDirCount, 2);
+    assert.equal(leakSmell.aggregatedLogFilesCount, 5);
+    assert.equal(path.basename(leakSmell.samples[0].path), "build.gradle.bak");
+    assert.equal(leakSmell.aggregatedLogDirs[0].rule, "aggregated_log_dir");
+    assert.equal(leakSmell.aggregatedLogDirs[0].logFilesCount, 4);
+  } finally {
+    await rm(base, { recursive: true, force: true });
+  }
+});

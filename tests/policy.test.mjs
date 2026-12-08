@@ -43,6 +43,11 @@ test("resolveEffectivePolicy deep-merges external preferences JSON without mutat
     });
     assert.equal(groupRes.ok, true);
     assert.equal(groupRes.matchedProjectGroup.mode, "split_linked");
+
+    await writeFile(prefPath, JSON.stringify({ scanner: { exclude_dirs: ["custom-dist"] } }), "utf8");
+    const scanPolicyRes = await resolveEffectivePolicy({ preferencesFile: prefPath, section: "scanner" });
+    assert.equal(scanPolicyRes.ok, true);
+    assert.deepEqual(scanPolicyRes.policy.scanner, { exclude_dirs: ["custom-dist"] });
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

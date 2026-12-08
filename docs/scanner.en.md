@@ -9,7 +9,7 @@ This guide covers [`lib/scanner.mjs`](../lib/scanner.mjs), [`bin/wsg-scan.mjs`](
 ## 1. Safety & Performance Design
 
 - **Strict containment & link safety**: Scans only explicit target roots (and checks `authorized_roots` in MCP mode); symlinks and junctions are skipped cleanly (`symlinkOrJunctionSkipped`), never followed.
-- **Built-in exclusions**: Skips `.git`, `node_modules`, `.pnpm-store`, `.venv`, `venv`, `__pycache__`, `.next`, `dist`, `build`, `target`, `$RECYCLE.BIN`, `System Volume Information`, and `.Trash` by default, extensible via `--exclude` or `--config`.
+- **Built-in exclusions & high-SNR rules**: Skips `.git`, `.gradle`, `.cache`, `node_modules`, `.pnpm-store`, `.venv`, `venv`, `__pycache__`, `.next`, `dist`, `build`, `target`, `$RECYCLE.BIN`, `System Volume Information`, and `.Trash` by default, extensible via `--exclude`, `--config`, or `scanner.exclude_dirs` in external preferences; excludes unit-test files inside `test/`, `tests/`, `__tests__/`, `spec/` from `tempScriptCandidates`, and aggregates `.log` files under `logs/` / `logs.pre-*` per directory so root `.bak`/`.log` leaks stay visible in `samples`.
 - **Two-phase hashing**: Groups non-empty files by byte size first, computes head+tail 8 KiB fingerprints for multi-file candidates (>16 KiB), and only runs full streaming SHA-256 on surviving matches.
 - **Isolated index emission (`--out` / `outputDir`)**: Refuses to write inside scanned roots; emits schema-valid `inventory-summary.json`, `manifest.jsonl`, and `secondary-index.json` ready for `wsg-validate`, `wsg-find`, `wsg-duplicates`, and `wsg-ui`.
 

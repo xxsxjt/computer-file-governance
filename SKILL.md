@@ -4,7 +4,7 @@ description: Apply when establishing or using a whole-machine file governance, s
 license: AGPL-3.0-only
 compatibility: Works with Agent Skills-compatible systems; platform-specific operations require a matching profile and an authorized filesystem or remote-management tool.
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Workspace Governance
