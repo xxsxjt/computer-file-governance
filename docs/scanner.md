@@ -12,6 +12,10 @@
 - **默认排除列表**：内置跳过 `.git`、`.gradle`、`.cache`、`node_modules`、`.pnpm-store`、`.venv`、`venv`、`__pycache__`、`.next`、`dist`、`build`、`target`、`$RECYCLE.BIN`、`System Volume Information`、`.Trash`，支持 `--exclude`、`--config` 与外置 `wsg-preferences.json` 的 `scanner.exclude_dirs` 扩展；识别 `tempScriptCandidates` 时会自动排除正规单元测试目录（`test/`、`tests/`、`__tests__/`、`spec/`）下的测试文件，并将独立 `logs/` / `logs.pre-*` 子目录日志按目录聚合，避免掩盖根目录散落的 `.bak`/`.log`。
 - **两阶段判重（不卡大盘）**：先按文件大小分组；大文件先算头尾 8 KiB 指纹（≤16 KiB 文件直算一次全量哈希），仅对头尾碰撞的候选算流式全量 SHA-256；自动跳过 0 字节占位文件。
 - **隔离输出检查**：当指定 `--out <dir>` / `outputDir` 时，强制禁止把 `inventory-summary.json` / `manifest.jsonl` / `secondary-index.json` 写进被扫描的源码树内。
+- **按目录聚合，控制 Token**：落在隔离槽位（`tmp/`、`temporary/`、`scratch/`、`working/`、`evidence/`、`cache/`、`private/`）下的文件按最外层隔离目录聚合到 `aggregatedIsolatedDirs`（`filesCount`、`totalBytes`）；`logs/` / `logs.pre-*` 聚合到 `aggregatedLogDirs`；`samples` 只保留散落的 `.bak` / `.log`。`tempScriptCandidates.topDirectories` 按目录给出临时脚本数量、过期数与缺三行头数。
+- **构建产物与真实冗余分开统计**：所有副本都位于 `obj/`、`out/`、`release/`、`publish/` 或 `bin/Release|Debug` 下的重复簇标为 `buildArtifactOnly`，计入 `duplicates.buildArtifacts`，不进入 `topClusters`；`reviewReclaimableBytes` 只统计需要人工审阅的重复。单独的 `bin/` 不算构建产物（很多仓库把源码入口放在这里）。
+- **`test-` 命名收紧**：`test-*` / `test_*` 脚本只有在扫描根目录直接散落或位于隔离槽位时才算临时脚本。
+- **截断可见**：结果的 `coverage` 字段给出停止原因（`max_entries` / `max_depth`），以及扫描根下一级目录的完成、部分、未访问、受深度限制数量和清单（`partialDirs`、`notVisitedDirs`），方便按子目录补扫。
 
 ---
 

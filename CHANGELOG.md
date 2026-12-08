@@ -2,6 +2,14 @@
 
 All notable changes to the public framework are recorded here. Local inventories, session content, transaction evidence, credentials, and machine paths are never recorded here.
 
+## 0.8.2
+
+- **Scanner precision (`lib/scanner.mjs`)**:
+  - Aggregated files inside isolated slots per outermost isolated directory (`aggregatedIsolatedDirs`, `aggregatedIsolatedDirCount`, `aggregatedIsolatedFilesCount`) in `artifact_boundary_leak`; `samples` now lists only scattered `.bak` / `.log` files.
+  - Marked duplicate clusters whose every copy sits under `obj/`, `out/`, `release/`, `publish/`, or `bin/Release|Debug` as `buildArtifactOnly`, reported them under `duplicates.buildArtifacts`, kept them out of `topClusters`, and added `reviewClusterCount` / `reviewReclaimableBytes` (`totalReclaimableBytes` keeps its previous all-cluster meaning).
+  - Narrowed the `test-*` / `test_*` temp-script rule to files loose at the scan root or inside isolated slots, and added per-directory `tempScriptCandidates.topDirectories`.
+  - Added a top-level `coverage` report (stop reasons, per top-level sub-directory complete / partial / not-visited / depth-limited counts and lists) so truncated scans state exactly what was not covered.
+
 ## 0.8.1
 
 - **Scanner Signal-to-Noise Tightening (`lib/scanner.mjs`)**:

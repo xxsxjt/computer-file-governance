@@ -186,3 +186,79 @@ test("scanWorkspace skips .gradle/.cache, ignores test-dir unit tests, aggregate
     await rm(base, { recursive: true, force: true });
   }
 });
+
+test("scanWorkspace aggregates isolated dirs, separates build-artifact duplicates, narrows test- naming, and reports coverage", async () => {
+  const base = await mkdtemp(path.join(os.tmpdir(), "wsg-scan-precision-"));
+  const root = path.join(base, "repo");
+  try {
+    for (const dir of ["tmp/a", "src", "docs", "scripts", "bin", "app/bin/Release", "app/obj/Release"]) {
+      await mkdir(path.join(root, ...dir.split("/")), { recursive: true });
+    }
+    // Isolated slot with several files -> one aggregated entry
+    await writeFile(path.join(root, "tmp", "a", "x1.png"), "png-1\n", "utf8");
+    await writeFile(path.join(root, "tmp", "a", "x2.png"), "png-2\n", "utf8");
+    await writeFile(path.join(root, "tmp", "a", "run.ps1"), "Write-Output 1\n", "utf8");
+    await writeFile(path.join(root, "tmp", "b.txt"), "note\n", "utf8");
+    // Scattered backup must stay visible as an individual sample
+    await writeFile(path.join(root, "src", "stray.bak"), "old\n", "utf8");
+
+    // Build-artifact-only duplicate vs real duplicates (bin/ alone is NOT build output)
+    await writeFile(path.join(root, "app", "bin", "Release", "app.dll"), "binary-payload-123\n", "utf8");
+    await writeFile(path.join(root, "app", "obj", "Release", "app.dll"), "binary-payload-123\n", "utf8");
+    await writeFile(path.join(root, "src", "a.txt"), "shared doc\n", "utf8");
+    await writeFile(path.join(root, "docs", "a.txt"), "shared doc\n", "utf8");
+    await writeFile(path.join(root, "bin", "tool.mjs"), "export default 1;\n", "utf8");
+    await writeFile(path.join(root, "scripts", "tool.mjs"), "export default 1;\n", "utf8");
+
+    // Naming: nested test-*.sh is a real script; root-level test-*.sh is loose scratch
+    await writeFile(path.join(root, "scripts", "test-audit.sh"), "echo audit\n", "utf8");
+    await writeFile(path.join(root, "test-quick.sh"), "echo quick\n", "utf8");
+
+    const res = await scanWorkspace([root], { maxItems: 5, staleScriptDays: 0 });
+    assert.equal(res.ok, true);
+    assert.equal(res.coverage.complete, true);
+    assert.equal(res.coverage.topLevelDirs.total, 6);
+    assert.equal(res.coverage.topLevelDirs.complete, 6);
+
+    const leak = res.smells.find((s) => s.smell === "artifact_boundary_leak");
+    assert.equal(leak.count, 5);
+    assert.equal(leak.uncollapsedCount, 1);
+    assert.equal(path.basename(leak.samples[0].path), "stray.bak");
+    assert.equal(leak.aggregatedIsolatedDirCount, 1);
+    assert.equal(leak.aggregatedIsolatedDirs[0].dir, path.join(root, "tmp"));
+    assert.equal(leak.aggregatedIsolatedDirs[0].filesCount, 4);
+
+    assert.equal(res.duplicates.clusterCount, 3);
+    assert.equal(res.duplicates.reviewClusterCount, 2);
+    assert.equal(res.duplicates.buildArtifacts.clusterCount, 1);
+    assert.ok(res.duplicates.topClusters.every((c) => !c.buildArtifactOnly));
+    assert.ok(res.duplicates.topClusters.some((c) => c.paths.some((p) => p.endsWith(path.join("bin", "tool.mjs")))));
+    assert.ok(res.duplicates.buildArtifacts.topClusters[0].paths.every((p) => p.endsWith("app.dll")));
+    assert.equal(
+      res.duplicates.reviewReclaimableBytes + res.duplicates.buildArtifacts.reclaimableBytes,
+      res.duplicates.totalReclaimableBytes,
+    );
+
+    const tempNames = res.tempScriptCandidates.items.map((s) => path.basename(s.path)).sort();
+    assert.deepEqual(tempNames, ["run.ps1", "test-quick.sh"]);
+    assert.equal(res.tempScriptCandidates.directoryCount, 2);
+
+    // Entry-limit truncation reports exactly which top-level dirs were not (fully) covered
+    const limited = await scanWorkspace([root], { maxEntries: 1 });
+    assert.equal(limited.totals.truncated, true);
+    assert.equal(limited.coverage.complete, false);
+    assert.ok(limited.coverage.stopReasons.includes("max_entries"));
+    const lt = limited.coverage.topLevelDirs;
+    assert.equal(lt.total, 6);
+    assert.equal(lt.complete + lt.partial + lt.notVisited + lt.depthLimited, 6);
+    assert.ok(lt.notVisited >= 1);
+    assert.equal(limited.coverage.notVisitedDirs.length, lt.notVisited);
+
+    // Depth-limit truncation marks every top-level dir as depth_limited
+    const shallow = await scanWorkspace([root], { maxDepth: 0 });
+    assert.ok(shallow.coverage.stopReasons.includes("max_depth"));
+    assert.equal(shallow.coverage.topLevelDirs.depthLimited, 6);
+  } finally {
+    await rm(base, { recursive: true, force: true });
+  }
+});

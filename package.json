@@ -1,6 +1,6 @@
 {
   "name": "workspace-governance",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Whole-machine file governance, shared information, and unified indexing framework for people and agents, with workspace/artifact and vault-backed adapter support.",
   "private": false,
   "license": "AGPL-3.0-only",
