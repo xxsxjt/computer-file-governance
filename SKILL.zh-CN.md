@@ -29,7 +29,8 @@
 
 若任务只是查找资料、项目交接或产出文档而非搬运文件：
 1. 选定已登记工作区及逻辑槽位（临时、工作区、交付物、证据、回滚、缓存、私有索引）。
-2. 仅查询本地授权清单或索引，结果必须附上快照时间、覆盖范围与新鲜度状态（`fresh` / `stale`）。
+2. 仅查询本地授权清单或索引，或通过 `wsg_scan`（`wsg-scan`）执行只读控 Token 扫盘（不穿软链接，可选将清单/二级索引写到源码外隔离目录）；结果必须附上快照时间、覆盖范围与新鲜度状态（`fresh` / `stale`）。
+3. 需协助用户盘点整理时遵循标准四步剧本：**AI 调 `wsg_scan` 拿压缩摘要 → 分组提案给用户（重复簇 / 临时脚本三档分诊 / 异味与 `project_groups`）→ 一句话拍板 → `wsg-tidy` 执行并附新旧路径对照与回滚句柄**（详见 [扫盘说明](docs/scanner.md)）。
 3. 为新建文件标明逻辑类别与保留条件，不把中间文件混入交付物、不把回滚/私有索引放入公开仓库。
 3. **AI 行为总规范**：按 [通用六大行为规范](docs/agent-governance-rules.md)（工作区拓扑与 `project_groups`、异味主动提议不擅自迁移、默认完整路径与回滚句柄、临时脚本隔离与三档分诊、纠偏 `<= 2` 行沉淀、上游外置优先）开展作业；接入 `wsg-mcp` 时先读 `wsg_get_policy` 获取本地 `preferences_file` 软覆盖。
 4. 交接时写明工作区、类别、状态、证据位置、未决 `hold` 与下一步。
@@ -49,6 +50,7 @@
 
 ## 核心参考文档
 
+- [AI-First 安全有界扫盘说明](docs/scanner.md)（[English](docs/scanner.en.md)）
 - [通用六大行为规范与软覆盖策略](docs/agent-governance-rules.md)（[English](docs/agent-governance-rules.en.md)） · [宿主常驻触发模板](adapters/examples/host-triggers/AGENTS-snippet.zh-CN.md)
 - [小白上手与 AI 协作完整指南](docs/quickstart.zh-CN.md)（[English](docs/quickstart.md)）
 - [无 AI 本地人类控制台说明](docs/human-gui.md)（[English](docs/human-gui.en.md)）

@@ -26,9 +26,9 @@ bin/wsg-mcp.mjs  ──▶  lib/mcp-server.mjs (MCP framing & parameter validati
 
 ---
 
-## 2. MCP Tool Contract (9 Tools)
+## 2. MCP Tool Contract (10 Tools)
 
-### 2.1 Read-Only Tools (7)
+### 2.1 Read-Only Tools (8)
 
 | Tool | Required Args | Optional Args | Behavior & Boundary |
 | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ bin/wsg-mcp.mjs  ──▶  lib/mcp-server.mjs (MCP framing & parameter validati
 | `wsg_managed_lookup` | — | `targetPath`, `query`, `limit`, `maxBytesPerFile` | Strictly contained within `authorized_roots`; rejects symlinks/junctions; reads one file/directory or searches path + text lines |
 | `wsg_repo_preflight` | `repoPath` | `scope` (`tracked`/`staged`/`all`), `profile` (`public`/`private`), `maxFileKb`, `configPath`, `allowNonGitFallback` | Read-only pre-commit/pre-push check inside `authorized_roots`: detects secret/path leaks, isolated artifacts, binary bloat, oversized files, and `.gitignore` gaps |
 | `wsg_get_policy` | — | `section`, `projectGroup` | Read-only merged universal Agent governance policy from upstream defaults plus optional external `preferences_file` |
+| `wsg_scan` | `roots` | `outputDir`, `maxDepth`, `maxEntries`, `topN`, `maxItems`, `largeFileKb`, `staleScriptDays`, `excludeDirs`, `configPath` | Read-only AI-first scanner bounded by `authorized_roots`: skips symlinks/default noise, runs two-phase duplicate hashing, flags smells, caps output for AI context, and optionally writes `inventory_summary` + `secondary_index` to an isolated `outputDir` |
 
 ### 2.2 Bounded Write Gateway (2)
 

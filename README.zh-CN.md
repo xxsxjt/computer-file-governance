@@ -42,7 +42,8 @@ npm test && npm pack --dry-run
 | 工具 / 入口 | 形态 | 用途 | 详细文档 |
 | --- | --- | --- | --- |
 | `wsg-validate` | CLI | Schema 契约校验 + `--repo` 跨项目推 GitHub 安检（`tracked`/`staged`/`all`） | [仓库预检指南](docs/repo-preflight.zh-CN.md) |
-| `wsg-mcp` | stdio MCP | 暴露 `wsg_find` / `wsg_repo_preflight` / `wsg_get_policy` 等 7 只读工具 + 2 个闭环锁写工具 | [MCP 适配器说明](docs/mcp-server.md) |
+| `wsg-mcp` | stdio MCP | 暴露 `wsg_scan` / `wsg_get_policy` / `wsg_repo_preflight` 等 8 只读工具 + 2 个闭环锁写工具 | [MCP 适配器说明](docs/mcp-server.md) |
+| `wsg-scan` | CLI | AI-First 只读扫盘、两阶段判重、异味识别与合规索引生成 | [扫盘说明](docs/scanner.md) |
 | `wsg-ui` | 本地网页 (`127.0.0.1`) | 零 AI 人类控制台：索引检索、重复簇审阅、`plan_sha256` 审批与一键撤回 | [人类控制台说明](docs/human-gui.md) |
 | `wsg-find` | CLI | 基于本地清单 / 可重建二级索引的路径检索（含 `freshness` / `hold` / `old_path` 解释） | [用户操作入口](docs/user-guide.md) |
 | `wsg-duplicates` | CLI | 按指纹聚合 `REVIEW_ONLY` 重复候选，不读取正文、绝不自动删改 | [用户操作入口](docs/user-guide.md) |

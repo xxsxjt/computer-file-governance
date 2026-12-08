@@ -42,7 +42,8 @@ Want to wire this into your AI client cleanly? Point it to [`SKILL.md`](SKILL.md
 | Tool / Entry | Interface | Purpose | Guide |
 | --- | --- | --- | --- |
 | `wsg-validate` | CLI | JSON Schema checks + `--repo` GitHub preflight (`tracked`/`staged`/`all`) | [Repo Preflight](docs/repo-preflight.md) |
-| `wsg-mcp` | stdio MCP | 7 read-only tools (incl. `wsg_get_policy`, `wsg_repo_preflight`) + atomic `wsg_managed_write*` | [MCP Server](docs/mcp-server.en.md) |
+| `wsg-mcp` | stdio MCP | 8 read-only tools (incl. `wsg_scan`, `wsg_get_policy`, `wsg_repo_preflight`) + atomic `wsg_managed_write*` | [MCP Server](docs/mcp-server.en.md) |
+| `wsg-scan` | CLI | AI-first bounded scanner with two-phase dedup, smell report & isolated index output | [Scanner Guide](docs/scanner.en.md) |
 | `wsg-ui` | Browser (`127.0.0.1`) | Zero-AI human console with index search, `REVIEW_ONLY` duplicates, approval & rollback | [Human GUI](docs/human-gui.en.md) |
 | `wsg-find` | CLI | Normalized path search over inventory JSONL / rebuildable secondary index | [User Guide](docs/user-guide.en.md) |
 | `wsg-duplicates` | CLI | Deterministic digest clustering (`REVIEW_ONLY`, never auto-deletes) | [User Guide](docs/user-guide.en.md) |

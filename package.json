@@ -19,6 +19,7 @@
     "./mcp-server": "./lib/mcp-server.mjs",
     "./policy": "./lib/policy.mjs",
     "./repo-preflight": "./lib/repo-preflight.mjs",
+    "./scanner": "./lib/scanner.mjs",
     "./ui-server": "./lib/ui-server.mjs",
     "./schemas/*": "./schemas/*"
   },
@@ -28,6 +29,7 @@
     "wsg-duplicates": "./bin/wsg-duplicates.mjs",
     "wsg-suggest": "./bin/wsg-suggest.mjs",
     "wsg-tidy": "./bin/wsg-tidy.mjs",
+    "wsg-scan": "./bin/wsg-scan.mjs",
     "wsg-mcp": "./bin/wsg-mcp.mjs",
     "wsg-ui": "./bin/wsg-ui.mjs"
   },

@@ -26,9 +26,9 @@ bin/wsg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 
 ---
 
-## 2. 暴露的 MCP 工具契约（共 9 个）
+## 2. 暴露的 MCP 工具契约（共 10 个）
 
-### 2.1 只读工具（7 个）
+### 2.1 只读工具（8 个）
 
 | 工具名 | 必填参数 | 可选参数 | 行为与边界 |
 |---|---|---|---|
@@ -39,6 +39,7 @@ bin/wsg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 | `wsg_managed_lookup` | — | `targetPath`、`query`、`limit`、`maxBytesPerFile` | 严格限制在 `authorized_roots` 内且拒绝符号链接/联接点；传 `targetPath` 时读取单个受限文件或列目录，传 `query` 时按路径与文本行检索 |
 | `wsg_repo_preflight` | `repoPath` | `scope`（`tracked`/`staged`/`all`）、`profile`（`public`/`private`）、`maxFileKb`、`configPath`、`allowNonGitFallback` | 严格限制在 `authorized_roots` 内执行只读仓库安检：检查泄露/本机路径、隔离产物误跟踪、二进制与超限大文件以及 `.gitignore` 缺口 |
 | `wsg_get_policy` | — | `section`、`projectGroup` | 读取上游默认策略与外部 `preferences_file` 合并后的通用 Agent 行为规则及关联项目组（只读，绝不回写上游仓库） |
+| `wsg_scan` | `roots` | `outputDir`、`maxDepth`、`maxEntries`、`topN`、`maxItems`、`largeFileKb`、`staleScriptDays`、`excludeDirs`、`configPath` | 严格限制在 `authorized_roots` 内执行 AI-First 只读扫盘：不穿软链接、两阶段判重、异味识别，返回控 Token 压缩摘要并可选将合规清单/索引输出至源码外目录 |
 
 ### 2.2 受控写入网关（2 个）
 

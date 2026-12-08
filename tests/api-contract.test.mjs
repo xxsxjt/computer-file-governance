@@ -17,6 +17,7 @@ const expectedExports = {
   "./mcp-server": "./lib/mcp-server.mjs",
   "./policy": "./lib/policy.mjs",
   "./repo-preflight": "./lib/repo-preflight.mjs",
+  "./scanner": "./lib/scanner.mjs",
   "./ui-server": "./lib/ui-server.mjs",
   "./schemas/*": "./schemas/*",
 };

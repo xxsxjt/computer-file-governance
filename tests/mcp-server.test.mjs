@@ -310,6 +310,7 @@ test("wsg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
         "wsg_managed_write",
         "wsg_managed_write_batch",
         "wsg_repo_preflight",
+        "wsg_scan",
         "wsg_suggest",
         "wsg_validate",
       ]);
@@ -378,6 +379,21 @@ test("wsg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
       });
       assert.equal(policyRes.result.isError, false);
       assert.equal(policyRes.result.structuredContent.policy.temp_scripts.cooldown_days, 7);
+
+      const scanInside = await rpc("tools/call", {
+        name: "wsg_scan",
+        arguments: { roots: [root], topN: 5 },
+      });
+      assert.equal(scanInside.result.isError, false);
+      assert.equal(scanInside.result.structuredContent.ok, true);
+      assert.ok(scanInside.result.structuredContent.totals.totalFiles >= 2);
+
+      const scanOutside = await rpc("tools/call", {
+        name: "wsg_scan",
+        arguments: { roots: [repoRoot] },
+      });
+      assert.equal(scanOutside.result.isError, true);
+      assert.equal(scanOutside.result.structuredContent.reason, "path_outside_authorized_roots");
     } finally {
       child.stdin.end();
       await new Promise((resolve) => child.once("exit", resolve));
