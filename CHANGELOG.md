@@ -2,7 +2,7 @@
 
 All notable changes to the public framework are recorded here. Local inventories, session content, transaction evidence, credentials, and machine paths are never recorded here.
 
-## Unreleased
+## 0.7.0
 
 - **Breaking rename (`workspace-governance` / `wsg-*`)**: Renamed the public repository and npm package from `computer-file-governance` to `workspace-governance` to reflect its universal scope across project code/artifact isolation, GitHub pre-push safety, AI MCP guardrails, and reversible file operations.
   - CLI entrypoints & binaries renamed cleanly with zero legacy `cfg-*` shims: `wsg-find`, `wsg-duplicates`, `wsg-suggest`, `wsg-validate`, `wsg-tidy`, `wsg-mcp`, and `wsg-ui` (`bin/wsg-*.mjs`).
