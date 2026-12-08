@@ -42,7 +42,7 @@ npm test && npm pack --dry-run
 | 工具 / 入口 | 形态 | 用途 | 详细文档 |
 | --- | --- | --- | --- |
 | `wsg-validate` | CLI | Schema 契约校验 + `--repo` 跨项目推 GitHub 安检（`tracked`/`staged`/`all`） | [仓库预检指南](docs/repo-preflight.zh-CN.md) |
-| `wsg-mcp` | stdio MCP | 暴露 `wsg_find` / `wsg_repo_preflight` 等 6 只读工具 + 2 个闭环锁写工具 | [MCP 适配器说明](docs/mcp-server.md) |
+| `wsg-mcp` | stdio MCP | 暴露 `wsg_find` / `wsg_repo_preflight` / `wsg_get_policy` 等 7 只读工具 + 2 个闭环锁写工具 | [MCP 适配器说明](docs/mcp-server.md) |
 | `wsg-ui` | 本地网页 (`127.0.0.1`) | 零 AI 人类控制台：索引检索、重复簇审阅、`plan_sha256` 审批与一键撤回 | [人类控制台说明](docs/human-gui.md) |
 | `wsg-find` | CLI | 基于本地清单 / 可重建二级索引的路径检索（含 `freshness` / `hold` / `old_path` 解释） | [用户操作入口](docs/user-guide.md) |
 | `wsg-duplicates` | CLI | 按指纹聚合 `REVIEW_ONLY` 重复候选，不读取正文、绝不自动删改 | [用户操作入口](docs/user-guide.md) |
@@ -55,7 +55,7 @@ npm test && npm pack --dry-run
 
 - **小白与日常使用者**：[小白上手与 AI 协作完整指南](docs/quickstart.zh-CN.md)（[EN](docs/quickstart.md)） · [普通用户操作入口](docs/user-guide.md)（[EN](docs/user-guide.en.md)）
 - **开发者与仓库维护者**：[仓库预检与 Git Hook](docs/repo-preflight.zh-CN.md) · [架构定位与公私边界](docs/architecture.md) · [产物生命周期](docs/artifact-lifecycle.md) · [成熟度标准](docs/maturity-criteria.md) · [依赖审计](docs/dependency-audit.md) · [企业控制映射](docs/enterprise-controls.md)
-- **接入 AI Agent 与多端协作**：[`SKILL.md`](SKILL.md)（[中文版](SKILL.zh-CN.md)） · [Agent 首次接入](docs/agent-onboarding.md)（[EN](docs/agent-onboarding.en.md)） · [主管编排设计](docs/supervisor-orchestration-design.md) · [非明文凭据使用](docs/credential-use.md) · 平台规范（[Windows](profiles/windows.md) / [Linux Server](profiles/linux-server.md) / [Downloads](scenarios/downloads.md)）
+- **接入 AI Agent 与多端协作**：[`SKILL.md`](SKILL.md)（[中文版](SKILL.zh-CN.md)） · [通用六大行为规范](docs/agent-governance-rules.md)（[EN](docs/agent-governance-rules.en.md)） · [宿主常驻触发模板](adapters/examples/host-triggers/AGENTS-snippet.zh-CN.md) · [Agent 首次接入](docs/agent-onboarding.md)（[EN](docs/agent-onboarding.en.md)） · [主管编排设计](docs/supervisor-orchestration-design.md) · [非明文凭据使用](docs/credential-use.md) · 平台规范（[Windows](profiles/windows.md) / [Linux Server](profiles/linux-server.md) / [Downloads](scenarios/downloads.md)）
 
 ## 治理与历史说明
 

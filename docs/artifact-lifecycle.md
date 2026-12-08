@@ -52,6 +52,16 @@ artifact_kind 说明“这份东西在任务中的物理/交付角色”，不�
 
 任务只有在交付物位置、验证证据、回滚/保留决定和未决项都可追踪时才可标记完成。temporary、intermediate、evidence、rollback、cache 和 private_index 的清理分别按其保留条件处理；“看起来旧”“哈希相同”或“任务结束”都不是自动删除授权。
 
+### 5.1 临时脚本三档分诊与多端关联规范
+
+- **出生即隔离与收尾收敛**：任务过程中写入的一次性探测/辅助脚本必须落在 `temporary` / `scratch` 槽位，严禁直落源码根目录；收尾时清理中途试错版本，只保留最终通过的一版。
+- **三行自解释头注释**：任何留存脚本头部必须标注用途（Purpose）、用法（Usage）与到期/保留条件（Retention）。
+- **三档分诊（`Discard` / `Archive` / `Promote`）**：
+  - `Discard`（清理）：纯一次性临时脚本，经用户确认且满足冷静期（默认见 `wsg_get_policy`）后清理；
+  - `Archive`（归档）：可复现执行证据留存在受限 `evidence/` 区，不入公开源码树；
+  - `Promote`（晋升）：跨任务可复用的脚本提议晋升到可移植工具集或经验库。
+- **多端同伞与 `project_groups`**：关联多端工程优先收在同一保护伞目录下；暂不物理合并时，通过外置偏好的 `project_groups` / `related_paths`（经 `wsg_get_policy` 读取）显式关联，详情见 [通用六大行为规范](agent-governance-rules.md)。
+
 ## 6. 结构化交接记录
 
 最小 handoff 契约见 schemas/task-handoff.schema.json。记录包含 workspace_ref、task_ref、任务状态与下一步；每个 artifact 条目记录 artifact_kind、逻辑 slot、owner、privacy、lifecycle、role、confidence、purpose、created_by、当前 state、适用时间、retention，以及 source_refs、derived_from、verifies、restores、published_as 等关系。计划状态可以暂时没有产物，但必须保留 planned_at；已创建/验证/搁置的产物必须有 created_at；temporary 必须有 expires_at 与复核时间；cache 必须有可重建输入、方法、工具和版本。完成状态还要记录 deliverable/evidence/rollback 的处置关系。

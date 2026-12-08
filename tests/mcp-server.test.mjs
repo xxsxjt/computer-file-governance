@@ -305,6 +305,7 @@ test("wsg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
       assert.deepEqual(names, [
         "wsg_duplicates",
         "wsg_find",
+        "wsg_get_policy",
         "wsg_managed_lookup",
         "wsg_managed_write",
         "wsg_managed_write_batch",
@@ -370,6 +371,13 @@ test("wsg-mcp stdio server exposes v1 tools and executes lookup, validate, sugge
       });
       assert.equal(preflightOutside.result.isError, true);
       assert.equal(preflightOutside.result.structuredContent.reason, "path_outside_authorized_roots");
+
+      const policyRes = await rpc("tools/call", {
+        name: "wsg_get_policy",
+        arguments: { section: "temp_scripts" },
+      });
+      assert.equal(policyRes.result.isError, false);
+      assert.equal(policyRes.result.structuredContent.policy.temp_scripts.cooldown_days, 7);
     } finally {
       child.stdin.end();
       await new Promise((resolve) => child.once("exit", resolve));

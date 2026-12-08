@@ -26,9 +26,9 @@ bin/wsg-mcp.mjs  ──▶  lib/mcp-server.mjs (MCP framing & parameter validati
 
 ---
 
-## 2. MCP Tool Contract (8 Tools)
+## 2. MCP Tool Contract (9 Tools)
 
-### 2.1 Read-Only Tools (6)
+### 2.1 Read-Only Tools (7)
 
 | Tool | Required Args | Optional Args | Behavior & Boundary |
 | --- | --- | --- | --- |
@@ -38,6 +38,7 @@ bin/wsg-mcp.mjs  ──▶  lib/mcp-server.mjs (MCP framing & parameter validati
 | `wsg_validate` | `payload` | `kind` (`auto`/`index`/`inventory`/`transaction`/`handoff`/`credential`) | Validates JSON Schema and semantic rules; `auto` detects schema kind by primary fields |
 | `wsg_managed_lookup` | — | `targetPath`, `query`, `limit`, `maxBytesPerFile` | Strictly contained within `authorized_roots`; rejects symlinks/junctions; reads one file/directory or searches path + text lines |
 | `wsg_repo_preflight` | `repoPath` | `scope` (`tracked`/`staged`/`all`), `profile` (`public`/`private`), `maxFileKb`, `configPath`, `allowNonGitFallback` | Read-only pre-commit/pre-push check inside `authorized_roots`: detects secret/path leaks, isolated artifacts, binary bloat, oversized files, and `.gitignore` gaps |
+| `wsg_get_policy` | — | `section`, `projectGroup` | Read-only merged universal Agent governance policy from upstream defaults plus optional external `preferences_file` |
 
 ### 2.2 Bounded Write Gateway (2)
 
@@ -69,6 +70,7 @@ Precedence: **CLI flags > Environment variables > `--config` JSON file**.
 | `post_write_check_timeout_ms` | — | — | Timeout in ms (default `30000`) |
 | `leak_profile` | `WSG_LEAK_PROFILE` | `--leak-profile` | `strict` (default), `secrets_only`, or `off` |
 | `require_lf` | — | — | Default `true`; rejects UTF-8 BOM, NUL bytes, and CRLF (`\r`) |
+| `preferences_file` | `WSG_PREFERENCES_FILE` | `--preferences <path>` | Optional external JSON overrides merged safely for `wsg_get_policy` (soft overrides & `project_groups`) |
 
 ### Synthetic Config Example
 

@@ -31,6 +31,7 @@
 1. 选定已登记工作区及逻辑槽位（临时、工作区、交付物、证据、回滚、缓存、私有索引）。
 2. 仅查询本地授权清单或索引，结果必须附上快照时间、覆盖范围与新鲜度状态（`fresh` / `stale`）。
 3. 为新建文件标明逻辑类别与保留条件，不把中间文件混入交付物、不把回滚/私有索引放入公开仓库。
+3. **AI 行为总规范**：按 [通用六大行为规范](docs/agent-governance-rules.md)（工作区拓扑与 `project_groups`、异味主动提议不擅自迁移、默认完整路径与回滚句柄、临时脚本隔离与三档分诊、纠偏 `<= 2` 行沉淀、上游外置优先）开展作业；接入 `wsg-mcp` 时先读 `wsg_get_policy` 获取本地 `preferences_file` 软覆盖。
 4. 交接时写明工作区、类别、状态、证据位置、未决 `hold` 与下一步。
 5. 提交或推送任何项目仓库到 GitHub 前，按 [仓库预检指南](docs/repo-preflight.zh-CN.md) 执行 `wsg-validate --repo <path>`（或调用只读 MCP 工具 `wsg_repo_preflight`）。
 6. **上游修改外置与可合并原则**：对任何上游项目或第三方服务做定制扩展时，优先采用**外部附属/卫星服务或插件形式**，保持上游源码树洁净；若确实必须改上游源码，也应做成边界清晰、易合并上游更新的最小隔离改动，并在每次上游升级后重新校验兼容性。
@@ -48,6 +49,7 @@
 
 ## 核心参考文档
 
+- [通用六大行为规范与软覆盖策略](docs/agent-governance-rules.md)（[English](docs/agent-governance-rules.en.md)） · [宿主常驻触发模板](adapters/examples/host-triggers/AGENTS-snippet.zh-CN.md)
 - [小白上手与 AI 协作完整指南](docs/quickstart.zh-CN.md)（[English](docs/quickstart.md)）
 - [无 AI 本地人类控制台说明](docs/human-gui.md)（[English](docs/human-gui.en.md)）
 - [通用 stdio MCP 适配器说明](docs/mcp-server.md)（[English](docs/mcp-server.en.md)）

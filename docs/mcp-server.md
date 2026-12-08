@@ -26,9 +26,9 @@ bin/wsg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 
 ---
 
-## 2. 暴露的 MCP 工具契约（共 8 个）
+## 2. 暴露的 MCP 工具契约（共 9 个）
 
-### 2.1 只读工具（6 个）
+### 2.1 只读工具（7 个）
 
 | 工具名 | 必填参数 | 可选参数 | 行为与边界 |
 |---|---|---|---|
@@ -38,6 +38,7 @@ bin/wsg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 | `wsg_validate` | `payload` | `kind`（`auto` / `index` / `inventory` / `transaction` / `handoff` / `credential`） | 按对应 JSON Schema 与语义规则校验载荷；`auto` 依据主键字段自动识别类型 |
 | `wsg_managed_lookup` | — | `targetPath`、`query`、`limit`、`maxBytesPerFile` | 严格限制在 `authorized_roots` 内且拒绝符号链接/联接点；传 `targetPath` 时读取单个受限文件或列目录，传 `query` 时按路径与文本行检索 |
 | `wsg_repo_preflight` | `repoPath` | `scope`（`tracked`/`staged`/`all`）、`profile`（`public`/`private`）、`maxFileKb`、`configPath`、`allowNonGitFallback` | 严格限制在 `authorized_roots` 内执行只读仓库安检：检查泄露/本机路径、隔离产物误跟踪、二进制与超限大文件以及 `.gitignore` 缺口 |
+| `wsg_get_policy` | — | `section`、`projectGroup` | 读取上游默认策略与外部 `preferences_file` 合并后的通用 Agent 行为规则及关联项目组（只读，绝不回写上游仓库） |
 
 ### 2.2 受控写入网关（2 个）
 
@@ -71,6 +72,7 @@ bin/wsg-mcp.mjs  ──▶  lib/mcp-server.mjs (协议调度与参数校验)
 | `post_write_check_timeout_ms` | — | — | 校验命令超时毫秒数（默认 `30000`） |
 | `leak_profile` | `WSG_LEAK_PROFILE` | `--leak-profile` | `strict`（默认，拦密钥 + 本机路径 + 私网/CGNAT IP）、`secrets_only`（仅拦密钥/凭据/个人号）、`off` |
 | `require_lf` | — | — | 默认 `true`，写入前拦截 UTF-8 BOM、NUL 字节与 CRLF（`\r`） |
+| `preferences_file` | `WSG_PREFERENCES_FILE` | `--preferences <path>` | 可选外置偏好 JSON（供 `wsg_get_policy` 安全深合并覆盖默认行为开关与 `project_groups`） |
 
 ### 外部配置文件合成示例
 
